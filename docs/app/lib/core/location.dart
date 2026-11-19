@@ -32,6 +32,11 @@ class GeolocatorLocationService implements LocationService {
       );
       return LocationState(LocationStatus.granted, LatLng(p.latitude, p.longitude));
     } catch (_) {
+      // 새 위치를 못 받으면(절전·약한 신호) 마지막으로 알려진 위치를 쓴다.
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null) return LocationState(LocationStatus.granted, LatLng(last.latitude, last.longitude));
+      } catch (_) {}
       return const LocationState(LocationStatus.error);
     }
   }
