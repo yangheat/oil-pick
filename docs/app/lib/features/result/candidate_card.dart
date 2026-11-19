@@ -75,10 +75,10 @@ class CandidateCard extends StatelessWidget {
               const SizedBox(height: 12),
               BigButton(
                 label: naviButtonLabel(navi, viaStation: true),
-                onPressed: onLaunch ?? () => showNaviPending(context),
+                onPressed: onLaunch,
               ),
               const SizedBox(height: 8),
-              BigButton(label: '다른 내비', outlined: true, onPressed: onOtherNavi ?? () => showNaviPending(context)),
+              BigButton(label: '다른 내비', outlined: true, onPressed: onOtherNavi),
             ],
           ]),
         ),

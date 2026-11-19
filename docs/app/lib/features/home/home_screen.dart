@@ -140,7 +140,7 @@ class HomeScreen extends ConsumerWidget {
           navi: settings.navi,
           isBest: c.stationId == best,
           showActions: false,
-          onTap: () => showStationSheet(context, candidate: c, withDestination: false),
+          onTap: () => showStationSheet(context, candidate: c, destination: null),
         ),
       SourceNotice(notice),
     ]);

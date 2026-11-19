@@ -8,6 +8,7 @@ import 'package:oilpick/core/location.dart';
 import 'package:oilpick/core/models.dart';
 import 'package:oilpick/core/providers.dart';
 import 'package:oilpick/core/storage.dart';
+import 'package:oilpick/navi/navi_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
@@ -17,6 +18,7 @@ Future<ProviderContainer> pumpApp(
   required FakeApi api,
   FakeLocation? location,
   Map<String, Object> prefsValues = const {},
+  NaviService? navi,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3.0;
@@ -29,12 +31,26 @@ Future<ProviderContainer> pumpApp(
       sharedPreferencesProvider.overrideWithValue(prefs),
       apiProvider.overrideWithValue(api),
       locationServiceProvider.overrideWithValue(location ?? FakeLocation()),
+      if (navi != null) naviServiceProvider.overrideWithValue(navi),
     ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const OilPickApp()));
   await tester.pumpAndSettle();
   return container;
+}
+
+/// 실행 요청만 기록하는 가짜 내비 서비스.
+class RecordingNavi extends NaviService {
+  RecordingNavi([this.outcome = NaviOutcome.launched]);
+  NaviOutcome outcome;
+  final calls = <({Navi navi, String station, String? destination, bool via})>[];
+
+  @override
+  Future<NaviOutcome> launch(Navi navi, {required Candidate station, Place? destination, required bool viaStation}) async {
+    calls.add((navi: navi, station: station.name, destination: destination?.name, via: viaStation));
+    return outcome;
+  }
 }
 
 void main() {
@@ -316,5 +332,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1~200 사이 숫자'), findsOneWidget);
     expect(c.read(settingsProvider).liters, 35.5);
+  });
+
+  group('내비 실행', () {
+    const recents = {
+      'onboarding_done': true,
+      'recents': '[{"name":"강남역","address":"","lat":37.498,"lng":127.027}]',
+    };
+
+    testWidgets('카드 주 버튼: 주력 내비로 목적지 경유 안내', (tester) async {
+      final navi = RecordingNavi();
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pumpAndSettle();
+      expect(navi.calls, hasLength(1));
+      expect(navi.calls.single, (navi: Navi.kakao, station: 'A주유소', destination: '강남역', via: true));
+    });
+
+    testWidgets('다른 내비: 주력 내비를 뺀 목록에서 골라 같은 안내를 연다', (tester) async {
+      final navi = RecordingNavi();
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('다른 내비').first);
+      await tester.pumpAndSettle();
+      expect(find.text('카카오내비로 경유지 안내'), findsWidgets); // 카드 버튼(시트 목록에는 없음)
+      expect(find.text('TMAP으로 주유소만 안내'), findsOneWidget);
+      await tester.tap(find.text('TMAP으로 주유소만 안내'));
+      await tester.pumpAndSettle();
+      expect(navi.calls.single, (navi: Navi.tmap, station: 'A주유소', destination: '강남역', via: true));
+    });
+
+    testWidgets('상세 시트: 경유지 안내와 주유소만 안내', (tester) async {
+      final navi = RecordingNavi();
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A주유소'));
+      await tester.pumpAndSettle();
+      final via = find.widgetWithText(FilledButton, '카카오내비로 경유지 안내').last;
+      await tester.ensureVisible(via);
+      await tester.tap(via);
+      await tester.pumpAndSettle();
+      final only = find.widgetWithText(OutlinedButton, '카카오내비로 주유소만 안내');
+      await tester.ensureVisible(only);
+      await tester.tap(only);
+      await tester.pumpAndSettle();
+      expect(navi.calls.map((c) => c.via), [true, false]);
+    });
+
+    testWidgets('미설치면 스토어를 열었다는 안내', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.storeOpened);
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pump();
+      expect(find.text('카카오내비 앱이 설치되어 있지 않아 스토어를 열었어요'), findsOneWidget);
+    });
+
+    testWidgets('홈 주변 목록 상세: 목적지가 없어 주유소만 안내', (tester) async {
+      final navi = RecordingNavi();
+      await pumpApp(tester, api: FakeApi(), prefsValues: {'onboarding_done': true}, navi: navi);
+      await tester.tap(find.text('A주유소'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('경유지 안내'), findsNothing);
+      await tester.tap(find.text('카카오내비로 주유소만 안내'));
+      await tester.pumpAndSettle();
+      expect(navi.calls.single, (navi: Navi.kakao, station: 'A주유소', destination: null, via: false));
+    });
   });
 }

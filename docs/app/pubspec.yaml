@@ -39,6 +39,8 @@ dependencies:
   dio: ^5.11.1
   shared_preferences: ^2.5.6
   geolocator: ^14.1.2
+  kakao_flutter_sdk_navi: ^2.1.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

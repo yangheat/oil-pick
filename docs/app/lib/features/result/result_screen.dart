@@ -6,6 +6,7 @@ import '../../core/location.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/widgets.dart';
+import '../../navi/navi_actions.dart';
 import '../detail/station_sheet.dart';
 import 'candidate_card.dart';
 import 'result_logic.dart';
@@ -143,7 +144,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           now: now,
           navi: settings.navi,
           isBest: c.stationId == best,
-          onTap: () => showStationSheet(context, candidate: c, withDestination: true),
+          onTap: () => showStationSheet(context, candidate: c, destination: widget.destination),
+          onLaunch: () => runNavi(context, ref, settings.navi,
+              station: c, destination: widget.destination, viaStation: true),
+          onOtherNavi: () => showOtherNaviSheet(context, ref,
+              current: settings.navi, station: c, destination: widget.destination),
         ));
       }
     }

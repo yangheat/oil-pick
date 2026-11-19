@@ -6,27 +6,28 @@ import '../../core/config.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/widgets.dart';
+import '../../navi/navi_actions.dart';
 import '../result/result_logic.dart';
 
 /// 주유소 상세 바텀시트: 전 유종 가격, 주소 복사, 경유지 안내 / 주유소만 안내(SPEC 8.1).
-/// [withDestination]이 false면(홈 주변 목록) 경유지 안내 버튼은 없다.
+/// [destination]이 null이면(홈 주변 목록) 경유지 안내 버튼은 없다.
 Future<void> showStationSheet(
   BuildContext context, {
   required Candidate candidate,
-  required bool withDestination,
+  Place? destination,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => StationSheet(candidate: candidate, withDestination: withDestination),
+    builder: (_) => StationSheet(candidate: candidate, destination: destination),
   );
 }
 
 class StationSheet extends ConsumerWidget {
-  const StationSheet({super.key, required this.candidate, required this.withDestination});
+  const StationSheet({super.key, required this.candidate, this.destination});
   final Candidate candidate;
-  final bool withDestination;
+  final Place? destination;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +39,7 @@ class StationSheet extends ConsumerWidget {
     final viaLabel = naviButtonLabel(navi, viaStation: true);
     final onlyLabel = naviButtonLabel(navi, viaStation: false);
     // TMAP은 경유지를 못 넘겨 두 버튼이 같아지므로 하나만 둔다.
-    final showVia = withDestination && navi.supportsVia;
+    final showVia = destination != null && navi.supportsVia;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -58,10 +59,14 @@ class StationSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           if (showVia) ...[
-            BigButton(label: viaLabel, onPressed: () => showNaviPending(context)),
+            BigButton(label: viaLabel, onPressed: () => runNavi(context, ref, navi, station: candidate, destination: destination, viaStation: true)),
             const SizedBox(height: 8),
           ],
-          BigButton(label: onlyLabel, outlined: showVia, onPressed: () => showNaviPending(context)),
+          BigButton(
+            label: onlyLabel,
+            outlined: showVia,
+            onPressed: () => runNavi(context, ref, navi, station: candidate, destination: destination, viaStation: false),
+          ),
         ]),
       ),
     );

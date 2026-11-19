@@ -12,6 +12,27 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-20 M4 내비 연동 구현 결정
+
+- 대상: SPEC 8.2, 10장 M4
+- 확인한 사실:
+  - 카카오내비 SDK `kakao_flutter_sdk_navi` 2.1.0(공식 문서 developers.kakao.com/docs/ko/kakaonavi/flutter와 패키지 소스). `NaviApi.instance.isKakaoNaviInstalled()`, `navigate(destination, viaList(최대 3개), option)`, `Location(name, x=경도, y=위도 문자열)`. `NaviOption.coordType` 기본값이 KATEC(소스 주석)이라 WGS84를 명시해야 한다. 미설치 안내 페이지는 `NaviApi.webNaviInstall`(https://kakaonavi.kakao.com/launch/index.do).
+  - 카카오내비 SDK의 Android 설치 확인용 `<queries>`(`com.locnall.KimGiSa`)는 SDK(common) 매니페스트가 선언해 병합된다. iOS는 `LSApplicationQueriesSchemes`에 `kakaonavi-sdk`가 필요하다(공식 문서). 카카오 로그인을 쓰지 않으므로 `CFBundleURLTypes`의 `kakao{앱키}` 스킴은 넣지 않았다.
+  - 네이버지도 `nmap://route/car`: 출발지(slat/slng/sname)는 선택이고 생략하면 현위치, 도착지 `dlat/dlng` 필수, 이름은 URL 인코딩(예시는 `%20`), `appname`(문서 표에는 필수로 적힘)에 앱 식별자를 넣는다.
+  - TMAP 스토어 주소: Play `com.skt.tmap.ku`, App Store `id431589174`(앱스토어 페이지에서 "TMAP MOBILITY" 앱임을 확인, Play 페이지도 같은 앱 제목). 네이버지도는 M0 기록대로 `com.nhn.android.nmap`, `id311867728`.
+  - 에뮬레이터(API 37, 내비 3종 모두 미설치)에서 결과 카드의 `네이버지도로 경유지 안내`를 눌러 Play Store(`com.android.vending`)가 열리는 것을 확인했다. 에뮬레이터 Play Store가 로그인 전이라 앱 상세 페이지까지는 못 봤다.
+- 결정:
+  - 범위: `lib/navi/`에 `NaviLauncher`(SPEC 인터페이스)와 3사 구현, 실행·폴백을 묶은 `NaviService`. 결과 카드의 주 버튼·`다른 내비`(주력 내비를 뺀 선택 시트)·상세 시트의 두 버튼을 연결했다. M3의 "아직 연결되지 않았어요" 안내는 없앴다.
+  - 경유지 규칙: 목적지가 있고 내비가 경유지를 지원하면(카카오·네이버) [현위치 → 주유소(경유) → 목적지], 아니면(TMAP, 또는 홈 주변 모드처럼 목적지가 없을 때) 주유소를 목적지로 연다. TMAP 런처에 경유지가 들어오면 예외로 막는다(조용히 무시하면 엉뚱한 경로가 되기 때문).
+  - 설치 확인: 카카오는 SDK, TMAP·네이버는 `url_launcher`의 `canLaunchUrl`(`tmap://`, `nmap://`). Android는 `<queries>`에 두 스킴의 VIEW intent, iOS는 `LSApplicationQueriesSchemes`에 `kakaonavi-sdk`, `tmap`, `nmap`을 선언했다.
+  - 미설치: 스토어를 연다(Android `market://details?id=…`, iOS App Store https 링크, 카카오내비는 SDK의 설치 안내 페이지). 열지 못하면 "앱을 열지 못했어요" 안내.
+  - 카카오 네이티브 앱 키는 `--dart-define-from-file=dart_defines.json`의 `KAKAO_NATIVE_APP_KEY`로 넣는다. `app/dart_defines.json`은 `.gitignore`에 넣었고 `dart_defines.example.json`만 커밋한다. 키가 없으면 SDK를 초기화하지 않고, 카카오내비를 누르면 "앱을 열지 못했어요"를 보여준다(키 없이 스토어로 보내지 않는다).
+  - 네이버 URL의 공백은 `%20`으로 직접 인코딩한다(Dart `Uri.queryParameters`는 `+`로 인코딩하는데 iOS에서 공백으로 풀리지 않을 수 있다).
+  - 의존성 추가: `kakao_flutter_sdk_navi`(SDK 필수, SPEC 8.2), `url_launcher`(TMAP·네이버 설치 확인과 실행, 스토어 이동).
+  - 실기기 결과(OS·앱 버전)는 아직 없다. 사용자가 확인 후 PROGRESS에 적는다.
+  - 검토(spec-reviewer) 반영: (중간) TMAP URL은 두 플랫폼 모두 `goalx/goaly/goalname`을 쓴다. M0 실기기 확인은 기기 OS를 기록하지 않았고, 커뮤니티 글에는 iOS가 `rGoName/rGoX/rGoY`로 나온다(비공식). iOS 실기기에서 TMAP이 열리지 않으면 플랫폼별로 나눈다 → iOS 확인 필수 항목. (낮음) 키가 없을 때 "앱을 열지 못했어요"가 설치 문제처럼 보일 수 있으나, 개발 중 키 누락을 스토어 이동으로 숨기지 않으려는 의도라 유지한다. 배포 빌드(M6)에 `dart_defines.json`이 들어가는지 확인한다. (낮음) 자동 테스트는 `canLaunchUrl`·`launchUrl`·카카오 SDK의 실제 동작과 플랫폼 선언 유효성을 검증하지 못한다 → 실기기 확인 몫.
+- SPEC 수정 여부: 불필요.
+
 ## 2026-11-20 M3 앱 UI 구현 결정
 
 - 대상: SPEC 8.1, 8.2~8.4(범위 경계), 10장 M3

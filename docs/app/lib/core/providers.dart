@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../navi/navi_service.dart';
 import 'api.dart';
+import 'config.dart';
 import 'location.dart';
 import 'models.dart';
 import 'storage.dart';
@@ -12,6 +14,8 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) => throw Uni
 final storeProvider = Provider<AppStore>((ref) => AppStore(ref.watch(sharedPreferencesProvider)));
 
 final apiProvider = Provider<OilPickApi>((ref) => DioApi(installId: ref.watch(storeProvider).installId()));
+
+final naviServiceProvider = Provider<NaviService>((ref) => NaviService(kakaoReady: kakaoNativeAppKey.isNotEmpty));
 
 final locationServiceProvider = Provider<LocationService>((ref) => GeolocatorLocationService());
 

@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# 비밀 값(카카오 네이티브 앱 키). dart_defines.example.json을 복사해 만든다.
+/dart_defines.json

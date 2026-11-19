@@ -105,13 +105,6 @@ class CardSkeleton extends StatelessWidget {
   }
 }
 
-/// 내비 실행은 M4에서 연결한다. 그 전까지 버튼만 두고 안내를 보여준다.
-void showNaviPending(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(const SnackBar(content: Text('내비 실행은 아직 연결되지 않았어요')));
-}
-
 /// 라디오 선택 목록. 한 값만 고른다.
 class ChoiceTiles<T> extends StatelessWidget {
   const ChoiceTiles({
