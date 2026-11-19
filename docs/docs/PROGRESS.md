@@ -4,8 +4,14 @@
 
 ## 현재
 
-- 진행 중인 마일스톤: 없음 (M2 완료, M3 시작 전)
-- 다음 할 일: `/milestone M3` (권장: sonnet, medium). 준비물: Flutter SDK(설치됨: 3.50.0, `C:\src\flutter`, 사용자 PATH 등록), 에뮬레이터 준비됨: Android Studio 2026.2.2.9, SDK `C:\src\Android\Sdk`(cmdline-tools 포함, `flutter doctor` Android toolchain 통과), AVD `Medium_Phone_API_37.0`(Android 17, API 37)을 `C:\src\Android\avd`로 옮김(사용자 폴더 한글 때문에 AVD 경로가 깨져 에뮬레이터가 멈췄음). 사용자 환경변수 `ANDROID_HOME`, `ANDROID_AVD_HOME` 설정. Visual Studio는 Windows 앱용이라 불필요
+- 진행 중인 마일스톤: M3 앱 UI (사용자 확인 대기: 에뮬레이터에서 화면 흐름)
+- 다음 할 일: 사용자가 아래 "M3 사용자 확인"을 하고 결과를 알려준다. 통과하면 `/milestone M4`(권장: sonnet, medium. 준비물: 카카오 네이티브 앱 키, 실기기 2종)
+- M3 사용자 확인(에뮬레이터 `Medium_Phone_API_37.0`):
+  1. 환경변수 `PUB_CACHE=C:\src\pub-cache`를 사용자 환경변수로 영구 설정(한글 사용자 경로에서 `flutter test`가 셰이더 컴파일 중 죽는 문제 회피. 설정 전에는 명령마다 `$env:PUB_CACHE="C:/src/pub-cache"`). 설정한 뒤 `cd app; flutter pub get`
+  2. 백엔드 실행: `docker compose up -d db`, `cd backend; .venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`(`.env`에 키 필요)
+  3. `cd app; flutter run`(에뮬레이터 기동 후). 첫 `assembleDebug`에서 NDK 28.2.13676358 자동 설치가 실패했다(`Android sdkmanager did not install NDK`, 13분 소요). Android Studio SDK Manager > SDK Tools에서 NDK (Side by side) 28.2.13676358을 설치하거나 `sdkmanager "ndk;28.2.13676358"`을 실행
+  4. 에뮬레이터 위치를 서울(예: 37.5665, 126.9780)로 설정(… 메뉴 > Location)
+  5. 온보딩 4단계 → 홈 주변 TOP 5 → 검색("강남역") → 결과(탭 2개, 정렬·필터 칩) → 카드 탭 상세 시트 → 설정 변경까지 눌러 보고, 어색하거나 깨지는 곳을 알려줄 것. 내비 버튼은 안내 스낵바만 뜨는 것이 정상(M4)
 - 사용자 확인 대기(비차단): 시범 지역 주유소 몇 곳의 위치가 실제와 맞는지, `.env` 변수 이름이 `.env.example`과 맞는지(M2에서 `ADS_ENABLED`, `PURCHASE_ENABLED`, `RUN_SCHEDULER` 추가), 아는 경로로 검색해 결과가 상식에 맞는지(M2)
 - 열린 항목:
   - 상세 정보 405곳은 일일 수집으로 약 2일 안에 채워짐
@@ -18,7 +24,7 @@
 | M0 검증 | 완료 | 2026-11-19 | fixture 7개 확보, [확인 필요] 6건 중 4건 해소, 2건은 사용자 문의 필요(위 열린 항목) |
 | M1 데이터 | 완료 | 2026-11-19 | 633곳 적재, 단위 15·통합 3 통과 |
 | M2 엔진·API | 완료 | 2026-11-20 | 단위 67·통합 11 통과, p95 97.5ms(로컬, 외부 호출 제외) |
-| M3 앱 UI | 대기 | | |
+| M3 앱 UI | 사용자 확인 대기 | | 위젯·단위 테스트 37개 통과, analyze 0건. 에뮬레이터 실행·APK 빌드는 NDK 문제로 미확인 |
 | M4 내비 | 대기 | | |
 | M5 수익화 | 대기 | | |
 | M6 출시 준비 | 대기 | | |
@@ -37,3 +43,4 @@
 - 2026-11-19 M1: 스키마·alembic, 좌표 변환, 오피넷 어댑터, 쿼터, general 수집기·스케줄러 구현. 실수집 1회(633곳, 쿼터 270 소진), 재실행 호출 0건. 검토 중간 2건(파싱 오류 시 수집 중단, 영구 실패 주유소의 쿼터 소모) 반영, 낮음 3건(로그 집계 중복 등)은 정확성 영향 없어 보류.
 - 2026-11-20 M2: 카카오 길찾기·로컬 어댑터, 경로 검색 엔진(회랑·START_SKIP·기준가·실측 검증·보충·폴백 2종), 주변 모드, API 7종(호출 제한, 오류 형식, 접근 로그 쿼리 제거), p95 측정 스크립트. 카카오 실호출 3건으로 도심·강변북로·오류 fixture 확보. 검토 3건(중간: DB 오류 로그에 경로 파라미터 노출 → hide_parameters, 낮음: 동률을 반올림 값으로, 추정 우회 사전 탈락 제거) 모두 반영. 남은 일: 자동차전용도로 판정 결정, 실제 경로로 결과 상식 확인(사용자).
 - 2026-11-20 M2 후속: 사용자 결정으로 서울 도시고속도로 7개 노선을 고속도로 구간(150m)으로 판정(SPEC 6.2 수정), 단위 67·통합 12 통과.
+- 2026-11-20 M3: Flutter 앱(`app/`) 생성, 온보딩·홈·검색·결과·상세 시트·설정, 정렬·필터(서버 재호출 없음), 위치 권한 안내, 가짜 API 위젯 흐름 테스트와 DioApi 계약 테스트 37개. 검토(spec-reviewer) 중간 3건(설정 입력마다 저장→재조회, 현위치 캐시, DioApi 테스트 없음)과 낮음 일부 반영, 낮음 중 출처 문구가 로딩·오류 상태에 없는 것은 SPEC이 데이터 화면 기준이라 보류. 남은 일: 에뮬레이터 확인(사용자), NDK 설치, 실서버 연동 확인.
