@@ -5,7 +5,7 @@
 ## 현재
 
 - 진행 중인 마일스톤: 없음 (M2 완료, M3 시작 전)
-- 다음 할 일: `/milestone M3` (권장: sonnet, medium). 준비물: Flutter SDK(설치됨: 3.50.0, `C:\src\flutter`, 사용자 PATH 등록), 에뮬레이터 또는 실기기(Android Studio·SDK 미설치, `flutter doctor`의 Android toolchain 항목 X)
+- 다음 할 일: `/milestone M3` (권장: sonnet, medium). 준비물: Flutter SDK(설치됨: 3.50.0, `C:\src\flutter`, 사용자 PATH 등록), 에뮬레이터 또는 실기기(Android Studio 2026.2.2.9 설치됨. Android SDK는 첫 실행 마법사에서 사용자가 설치, 경로는 한글 없는 `C:\src\Android\Sdk` 권장, 이후 `flutter config --android-sdk`와 `flutter doctor --android-licenses`)
 - 사용자 확인 대기(비차단): 시범 지역 주유소 몇 곳의 위치가 실제와 맞는지, `.env` 변수 이름이 `.env.example`과 맞는지(M2에서 `ADS_ENABLED`, `PURCHASE_ENABLED`, `RUN_SCHEDULER` 추가), 아는 경로로 검색해 결과가 상식에 맞는지(M2)
 - 열린 항목:
   - 상세 정보 405곳은 일일 수집으로 약 2일 안에 채워짐
