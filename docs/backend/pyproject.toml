@@ -12,6 +12,7 @@ dependencies = [
   "httpx",
   "pydantic-settings",
   "geoalchemy2",
+  "uvicorn",
 ]
 
 [tool.pytest.ini_options]

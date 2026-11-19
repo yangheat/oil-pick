@@ -12,6 +12,36 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-19 M2 구현 결정
+
+- 대상: SPEC 6.2, 6.3, 6.4, 7
+- 확인한 사실:
+  - 카카오모빌리티 공식 문서(https://developers.kakaomobility.com/guide/navi-api/directions.html, reference.html, solution.html): `GET /v1/directions`의 `priority`는 `RECOMMEND|TIME|DISTANCE`(기본 RECOMMEND), `waypoints`는 최대 5개(`|` 구분). `result_code` 0=성공, 1=경로 없음, 101~107=출발·도착·경유지 주변 도로 없음/통제, 104=출발·도착 5m 이내. 쿼터 초과는 429(또는 400, 코드 -10).
+  - 실호출 3건으로 fixture 추가(카카오 길찾기 무료 한도 10,000건/일 중 3건): `kakao_directions_urban.json`(서울시청→강남역, 10.7km, 도로명 세종대로·삼일대로·한남대로·강남대로 등), `kakao_directions_expressway.json`(여의도→잠실, 19.6km 중 강변북로 16.5km), `kakao_directions_same_point.json`(출발=도착). 마지막은 HTTP 200에 `routes[0]`이 `result_code=104`, `result_msg`만 있고 `summary`·`sections`가 없다.
+  - 자동차전용도로: 강변북로는 도로명에 "고속도로"가 없어 일반 구간(800m 회랑)으로 판정된다. fixture 50곳 기준 강변북로 경로의 휘발유 후보 4곳이 경로에서 133~751m 떨어져 있었다. 강변북로에서 바로 들어갈 수 없는 주유소일 가능성이 높다. 실측 검증(상위 3개)이 이런 후보를 상한 초과로 걸러낼 수는 있지만, 미검증 후보는 추정값으로 남는다. **사용자 결정 필요**: 서울 도시고속도로 이름(올림픽대로, 강변북로, 내부순환로, 북부·동부·서부간선도로 등)을 고속도로 판정에 더할지. 결정 전까지 SPEC대로 "고속도로·고속화도로"만 쓴다(`HIGHWAY_NAME_KEYWORDS`).
+  - 카카오 로컬 공식 문서(https://developers.kakao.com/docs/ko/local/dev-guide): `GET https://dapi.kakao.com/v2/local/search/keyword.json`, `query`(필수), `x`(경도)·`y`(위도), `size` 1~15. SPEC의 최대 10건에 맞춰 `size=10`.
+- 결정:
+  - START_SKIP은 경로상 진행 거리(`ST_LineLocatePoint × 경로 길이`) 300m 미만을 뺀다(직선거리가 아님).
+  - 후보 3개 미만: `baseline_price`, `gross_saving`, `net_saving`을 null로 낸다. 정렬은 내부 중앙값으로 계산한 순이득으로 한다. 리터 기준에서는 기준가가 어떤 값이든 순위가 같으므로 순서가 기준가에 좌우되지 않는다.
+  - 기준가(중앙값)는 정수로 반올림해 계산과 표시에 같이 쓴다. 금액·우회 거리도 0.5 올림으로 반올림한다.
+  - 정렬의 "순이득 동률"은 반올림한 원 단위 순이득이 같을 때다(SPEC 6.3 `round`). 동률이면 우회 거리 오름차순, 그다음 주유소 ID.
+  - 추정 우회로 미리 탈락시키지 않는다. 상한 초과 탈락은 실측 검증에서만 한다(SPEC 6.2 6단계).
+  - 미검증 후보의 `detour_s`는 null(추정 시간 공식이 SPEC에 없음). 주변 모드도 같다.
+  - `degraded: "no_route"`이면 `route`는 null.
+  - 검증 보충: 첫 묶음(상위 3개)에서 상한 초과로 k개가 빠지면 다음 순위 min(k, 2)개를 한 번 더 병렬 조회한다(합계 최대 5회, `MAX_VERIFY_CALLS`). 두 번째 묶음에서 빠진 후보는 보충하지 않는다.
+  - 경유 조회가 일부만 실패해도 그 후보는 추정값으로 남기고 `degraded: "estimated_detour"`로 표시한다. 쿼터 차단(`QuotaExceeded`)도 실패와 같게 다룬다. 기본 경로가 쿼터 차단이면 `no_route` 폴백(SPEC 2 비용 원칙).
+  - 요청 경로에서 카카오 호출은 재시도하지 않는다(시간 초과 5초). 재시도 규칙(SPEC 5.2)은 수집에만 적용한다.
+  - `route-search` 요청에 선택 필드 `amount_krw`를 받는다(SPEC 6.3 금액 기준). `liters`와 같이 보내면 400. 둘 다 없으면 `DEFAULT_LITERS`, `kmpl`이 없으면 `DEFAULT_KMPL`.
+  - 주변 모드 `radius_m`은 1000·3000·5000만 받는다(SPEC 6.4). 우회 계수(2, 1.4)는 constants에 둔다.
+  - `/v1/stations/{id}`는 36시간 지난 가격도 갱신 시각과 함께 보여준다(검색이 아니므로). 응답에 `source_notice`를 넣는다.
+  - 이벤트 props는 좌표·검색어 키(`lat, lng, lon, x, y, q, query, origin, destination, address` 등, 대소문자 무시, 중첩 포함)가 있으면 400. 크기는 2KB까지.
+  - `X-Install-Id`가 없거나 64자를 넘으면 400(`missing_install_id`). 분당 20회 제한은 프로세스 메모리(Redis 없음)라 워커가 여럿이면 워커별로 센다. `/healthz`는 제외.
+  - 로그: DB 엔진을 `hide_parameters=True`로 만들어 DB 오류 traceback에 SQL 파라미터(경로 WKT·좌표)가 실리지 않게 한다. uvicorn 접근 로그에서 쿼리 문자열과 클라이언트 주소를 지운다. 검증 오류 응답에 입력값을 되돌리지 않는다. 카카오 실패 로그에는 예외 종류와 HTTP 상태만 남긴다.
+  - `/healthz`의 마지막 수집 시각은 `max(stations.updated_at)`.
+  - `.env.example`에 `ADS_ENABLED`, `PURCHASE_ENABLED`(기본 false), `RUN_SCHEDULER`(API 프로세스에서 06:30 수집 실행, 기본 true)를 추가했다.
+  - 통합 테스트용 `tests/fixtures/stations_50.json`은 M1 수집 데이터에서 두 경로 근처 44곳과 먼 곳 6곳을 뽑았다. 회랑 경계는 pyproj 투영 후 파이썬으로 따로 계산한 기대값과 비교한다.
+- SPEC 수정 여부: 불필요(위 결정은 SPEC의 빈 곳을 채운 것). 자동차전용도로 판정은 사용자 답을 받은 뒤 6.2를 고친다.
+
 ## 2026-11-19 M1 구현 결정
 
 - 대상: SPEC 5.2, 4, 5.1

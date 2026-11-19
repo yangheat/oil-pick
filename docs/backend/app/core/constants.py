@@ -11,6 +11,19 @@ MAX_DETOUR_S = 600
 RESULT_LIMIT = 10
 DEFAULT_KMPL = 12.0
 DEFAULT_LITERS = 40
+MAX_VERIFY_CALLS = 5  # 검색 1회당 경유 경로 조회 상한(SPEC 6.2 6단계)
+HIGHWAY_NAME_KEYWORDS = ("고속도로", "고속화도로")  # SPEC 6.2 2단계
+
+# --- 주변 모드 (SPEC 6.4) ---
+NEARBY_RADII_M = (1000, 3000, 5000)
+NEARBY_ROUND_TRIP = 2  # 우회 = 직선거리 x 왕복 x 굴곡 계수
+NEARBY_WINDING_FACTOR = 1.4
+
+# --- API (SPEC 7) ---
+RATE_LIMIT_PER_MIN = 20
+PLACES_LIMIT = 10
+EVENT_NAMES = ("search_done", "card_opened", "navi_launched", "ad_impression", "remove_ads_purchased")
+SOURCE_NOTICE = "유가정보 출처: 한국석유공사 오피넷"
 
 # --- 수집 (SPEC 5.2) ---
 OPINET_AROUND_RADIUS_M = 5000

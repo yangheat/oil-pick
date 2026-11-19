@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     opinet_api_key: str = ""
     kakao_rest_api_key: str = ""
     price_source: str = "general"
+    ads_enabled: bool = False  # 오피넷 수익화 협의 전에는 꺼둔다(SPEC 2)
+    purchase_enabled: bool = False
+    run_scheduler: bool = True  # API 프로세스에서 매일 수집 스케줄을 돌린다
 
 
 def get_settings() -> Settings:
