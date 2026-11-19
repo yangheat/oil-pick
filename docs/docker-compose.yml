@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: oilpick
+      POSTGRES_PASSWORD: oilpick
+      POSTGRES_DB: oilpick
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oilpick"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  dbdata:

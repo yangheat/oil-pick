@@ -12,6 +12,23 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-19 M1 구현 결정
+
+- 대상: SPEC 5.2, 4, 5.1
+- 확인한 사실:
+  - 오피넷 요청: `GET https://www.opinet.co.kr/api/{aroundAll.do|detailById.do}` 파라미터 `code, out=json`, around는 `x, y, radius, prodcd(B027 휘발유/D047 경유/B034 고급휘발유), sort`, detail은 `id`. 실호출로 동작 확인(2026-11-19). `K015`(LPG)는 문서 기준이며 M1에서 호출하지 않는다.
+  - 시범 지역 수집 1회 결과: 격자 21점 x 2유종 = 42회 + 상세 228회 = 270회(내부 차단 기준)에서 중단. 주유소 633곳, 가격 휘발유 632·경유 633·고급휘발유 139. 상세는 633곳 중 228곳만 채웠다. 나머지 405곳은 오래된 순으로 매일 채워져 약 2일 안에 끝난다.
+  - 오피넷 반경 검색은 최대 50건 응답으로 알려져 있다(이번 호출은 모두 50 미만). 50건에 닿으면 경고 로그를 남긴다(누락 가능성).
+  - KATEC 변환은 카카오 로컬이 돌려준 같은 주유소 위치(`tests/fixtures/katec_ground_truth.json`, 8곳)와 비교해 50m 이내.
+- 결정:
+  - 상세 가격의 `fetched_at`은 오피넷 `TRADE_DT/TRADE_TM`(KST)을 쓰고, 검색 가격은 수집 시각을 쓴다. 더 오래된 값으로 덮어쓰지 않는다. 36시간 신선도 판정이 실제 거래 시각을 따르게 하기 위함.
+  - 쿼터는 재시도 시도마다 1회씩 센다(실제 호출이므로). 상세 채우기는 남는 쿼터를 모두 쓴다(SPEC 5.2 "남는 쿼터로").
+  - DB 연결은 기본 `ssl: False`(`DATABASE_SSL=true`로 켬). asyncpg가 ssl 미지정 시 홈 디렉터리 인증서를 읽다가 한글 사용자명 경로에서 `Illegal byte sequence`로 실패했다.
+  - 통합 테스트는 개발 DB가 아닌 `oilpick_test` DB를 쓴다(TRUNCATE로 수집 데이터가 지워지는 것을 막기 위함).
+  - `httpx` 로거를 WARNING으로 올린다. INFO 로그에 요청 URL(= 오피넷 API 키)이 남는 것을 발견해 막았다.
+  - `.env.example`은 변수 이름을 새로 정했다: `DATABASE_URL, DATABASE_SSL, OPINET_API_KEY, KAKAO_REST_API_KEY, PRICE_SOURCE`. 기존 `.env`의 이름과 맞는지는 사용자가 확인한다.
+- SPEC 수정 여부: 불필요.
+
 ## 2026-11-19 내비 실기기 결과와 M0 완료 기준 조정
 
 - 대상: SPEC 4, 8.2, 10장 M0
