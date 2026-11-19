@@ -5,7 +5,7 @@
 ## 현재
 
 - 진행 중인 마일스톤: M4 (사용자 확인 대기). 코드·자동 테스트·에뮬레이터 확인은 끝났고 실기기 확인만 남았다
-- 다음 할 일: 사용자가 실기기에서 아래 "M4 실기기 확인 절차"를 수행하고 결과(기기 OS, 내비 앱 버전 포함)를 알려주면 M4를 완료 처리한다. 그 뒤 `/milestone M5` (권장: sonnet, medium. 준비물: AdMob 계정과 광고 단위, 스토어 `remove_ads` 상품 등록)
+- 다음 할 일: (카카오 앱 등록과 키 입력은 끝남. iOS는 맥에서 `docs/docs/IOS_SETUP.md`로 환경부터 확인한 뒤 진행) 사용자가 실기기에서 아래 "M4 실기기 확인 절차"를 수행하고 결과(기기 OS, 내비 앱 버전 포함)를 알려주면 M4를 완료 처리한다. 그 뒤 `/milestone M5` (권장: sonnet, medium. 준비물: AdMob 계정과 광고 단위, 스토어 `remove_ads` 상품 등록)
 - 개발 환경 메모: 한글 사용자 경로 때문에 사용자 환경변수 `PUB_CACHE=C:/src/pub-cache` 설정됨(없으면 `flutter test`가 죽음). NDK 28.2.13676358 설치됨(sdkmanager 패키지 ID는 `ndk/28.2.13676358`). 에뮬레이터 위치는 Extended controls의 Location 또는 `adb emu geo fix <경도> <위도>`로 설정하고, 정지 상태 절전으로 위치가 안 잡히면 Google Maps를 열어 한 번 깨운다. 에뮬레이터는 `-no-snapshot-load`로 cold boot하면 GPS가 풀린다. 백엔드는 `backend/`에서 `.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`
 - 사용자 확인 대기(비차단): 시범 지역 주유소 몇 곳의 위치가 실제와 맞는지, `.env` 변수 이름이 `.env.example`과 맞는지(M2에서 `ADS_ENABLED`, `PURCHASE_ENABLED`, `RUN_SCHEDULER` 추가), 아는 경로로 검색해 결과가 상식에 맞는지(M2)
 - 열린 항목:
@@ -54,3 +54,4 @@
 - 2026-11-20 M3: Flutter 앱(`app/`) 생성, 온보딩·홈·검색·결과·상세 시트·설정, 정렬·필터(서버 재호출 없음), 위치 권한 안내, 가짜 API 위젯 흐름 테스트와 DioApi 계약 테스트 37개. 검토(spec-reviewer) 중간 3건(설정 입력마다 저장→재조회, 현위치 캐시, DioApi 테스트 없음)과 낮음 일부 반영, 낮음 중 출처 문구가 로딩·오류 상태에 없는 것은 SPEC이 데이터 화면 기준이라 보류. 남은 일: 에뮬레이터 확인(사용자), NDK 설치, 실서버 연동 확인.
 - 2026-11-20 M3 마무리: 에뮬레이터(API 37)에서 실서버로 홈 주변 TOP 5, 경로 검색(10.0km·18분, 실측 우회 표시), 정렬·필터(재호출 없음), 상세 시트, 설정(내비 변경 시 버튼 문구 변경) 확인. 위치 수신이 새 위치 시간 초과 시 마지막 위치로 폴백하도록 수정. 확인하지 못한 것: 검색창 직접 입력(adb로 한글 입력 불가), 온보딩 입력 검증 화면, 위치 권한 거부 화면(위젯 테스트로만 확인). 관찰: 홈 주변 모드의 우회 추정이 직선 x 2.8이라 3km 안인데도 약 +6.5km로 나온다(SPEC 6.4 그대로). M6 보정 때 체감 확인.
 - 2026-11-20 M4: `lib/navi/`(NaviLauncher, 카카오·TMAP·네이버, NaviService), 결과 카드·다른 내비 시트·상세 시트 연결, 매니페스트 queries·Info.plist 스킴 선언, 키는 dart-define(`dart_defines.json` gitignore). 단위·위젯 테스트 60개, 에뮬레이터에서 미설치 시 Play Store 이동 확인. 검토(spec-reviewer) 높음 0, 중간 1(TMAP iOS URL 미검증 → 실기기 필수 확인), 낮음 2(문서화). 남은 일: 실기기 확인(사용자), 카카오 앱 등록과 키.
+- 2026-11-20 M4 후속: 카카오 디벨로퍼스 oil-pick 앱에 Android 패키지명·디버그 키 해시·iOS 번들 ID 등록(사용자 승인), `app/dart_defines.json`에 네이티브 앱 키 입력(gitignore), 에뮬레이터에서 카카오 SDK 미설치 판정 → 설치 안내 페이지 이동 확인. 남은 일: 실기기 3사 실행(Android·iOS), 릴리스 키 해시(M6).

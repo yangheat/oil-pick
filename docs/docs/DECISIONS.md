@@ -29,6 +29,8 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
   - 카카오 네이티브 앱 키는 `--dart-define-from-file=dart_defines.json`의 `KAKAO_NATIVE_APP_KEY`로 넣는다. `app/dart_defines.json`은 `.gitignore`에 넣었고 `dart_defines.example.json`만 커밋한다. 키가 없으면 SDK를 초기화하지 않고, 카카오내비를 누르면 "앱을 열지 못했어요"를 보여준다(키 없이 스토어로 보내지 않는다).
   - 네이버 URL의 공백은 `%20`으로 직접 인코딩한다(Dart `Uri.queryParameters`는 `+`로 인코딩하는데 iOS에서 공백으로 풀리지 않을 수 있다).
   - 의존성 추가: `kakao_flutter_sdk_navi`(SDK 필수, SPEC 8.2), `url_launcher`(TMAP·네이버 설치 확인과 실행, 스토어 이동).
+  - 카카오 디벨로퍼스 등록(2026-11-20, 사용자 승인): oil-pick 앱(ID 1658240)의 기본 네이티브 앱 키에 Android 패키지명 `com.oilpick.oilpick`, 디버그 키스토어 키 해시(`~/.android/debug.keystore`에서 추출), iOS 번들 ID `com.oilpick.oilpick`를 저장하고 다시 열어 반영을 확인했다. 릴리스 서명 키 해시는 M6에서 추가 등록한다. 앱 키는 `app/dart_defines.json`(gitignore)에 넣었다.
+  - 카카오 키를 넣은 디버그 APK로 에뮬레이터(카카오내비 미설치)에서 카카오내비 주 버튼을 누르면 SDK 설치 확인이 "미설치"로 나와 설치 안내 페이지가 브라우저로 열리는 것을 확인했다. 설치된 기기에서의 실행은 미확인.
   - 실기기 결과(OS·앱 버전)는 아직 없다. 사용자가 확인 후 PROGRESS에 적는다.
   - 검토(spec-reviewer) 반영: (중간) TMAP URL은 두 플랫폼 모두 `goalx/goaly/goalname`을 쓴다. M0 실기기 확인은 기기 OS를 기록하지 않았고, 커뮤니티 글에는 iOS가 `rGoName/rGoX/rGoY`로 나온다(비공식). iOS 실기기에서 TMAP이 열리지 않으면 플랫폼별로 나눈다 → iOS 확인 필수 항목. (낮음) 키가 없을 때 "앱을 열지 못했어요"가 설치 문제처럼 보일 수 있으나, 개발 중 키 누락을 스토어 이동으로 숨기지 않으려는 의도라 유지한다. 배포 빌드(M6)에 `dart_defines.json`이 들어가는지 확인한다. (낮음) 자동 테스트는 `canLaunchUrl`·`launchUrl`·카카오 SDK의 실제 동작과 플랫폼 선언 유효성을 검증하지 못한다 → 실기기 확인 몫.
 - SPEC 수정 여부: 불필요.
