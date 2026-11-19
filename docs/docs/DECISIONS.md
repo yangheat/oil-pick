@@ -12,13 +12,25 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-20 도시고속도로를 고속도로 구간으로 판정
+
+- 대상: SPEC 6.2 2단계
+- 확인한 사실:
+  - `kakao_directions_expressway.json`(여의도→잠실)에서 강변북로 16.5km가 "강변북로"라는 이름으로만 오고, 이름 규칙으로는 일반 구간(800m)이 되어 경로에서 590~751m 떨어진 주유소 3곳이 후보에 들어왔다.
+  - 서울시설공단 도시고속도로 관리 노선 12개(https://sisul.or.kr/open_content/main/introduce/business3.jsp): 올림픽대로, 동부간선도로, 강변북로, 서부간선도로, 언주로, 북부간선도로, 내부순환로, 국회대로, 양재대로, 고속국도제1호, 우면산로, 강남순환로. 분당수서로는 공단 교통정보의 자동차전용도로 노선에 있다.
+- 결정(사용자 승인): `HIGHWAY_ROAD_NAMES`에 올림픽대로, 강변북로, 내부순환로, 북부간선도로, 동부간선도로, 강남순환로, 분당수서로를 넣어 고속도로 구간(150m)으로 판정한다.
+  - 넣지 않은 것: 언주로·양재대로·국회대로·우면산로는 같은 이름의 일반 구간이 길다(예: `kakao_directions_waypoint.json`에 우면산로 5.5km). 서부간선도로는 지하도로 개통 뒤 지상 구간의 성격이 바뀌었는지 확인하지 못했다. 고속국도제1호는 "경부고속도로"로 이미 판정된다.
+  - 카카오 응답에서 실제 이름을 확인한 것은 강변북로뿐이다. 나머지는 공식 노선명 기준이고, 카카오가 다른 이름(예: "올림픽대로(행주대교방향)")을 쓰더라도 부분 일치로 판정한다.
+  - 테스트: `test_urban_expressway_is_highway`(단위), `test_urban_expressway_uses_highway_corridor`(통합).
+- SPEC 수정 여부: 6.2 2단계를 고쳤다(`SPEC.md`, `docs/SPEC.md`).
+
 ## 2026-11-19 M2 구현 결정
 
 - 대상: SPEC 6.2, 6.3, 6.4, 7
 - 확인한 사실:
   - 카카오모빌리티 공식 문서(https://developers.kakaomobility.com/guide/navi-api/directions.html, reference.html, solution.html): `GET /v1/directions`의 `priority`는 `RECOMMEND|TIME|DISTANCE`(기본 RECOMMEND), `waypoints`는 최대 5개(`|` 구분). `result_code` 0=성공, 1=경로 없음, 101~107=출발·도착·경유지 주변 도로 없음/통제, 104=출발·도착 5m 이내. 쿼터 초과는 429(또는 400, 코드 -10).
   - 실호출 3건으로 fixture 추가(카카오 길찾기 무료 한도 10,000건/일 중 3건): `kakao_directions_urban.json`(서울시청→강남역, 10.7km, 도로명 세종대로·삼일대로·한남대로·강남대로 등), `kakao_directions_expressway.json`(여의도→잠실, 19.6km 중 강변북로 16.5km), `kakao_directions_same_point.json`(출발=도착). 마지막은 HTTP 200에 `routes[0]`이 `result_code=104`, `result_msg`만 있고 `summary`·`sections`가 없다.
-  - 자동차전용도로: 강변북로는 도로명에 "고속도로"가 없어 일반 구간(800m 회랑)으로 판정된다. fixture 50곳 기준 강변북로 경로의 휘발유 후보 4곳이 경로에서 133~751m 떨어져 있었다. 강변북로에서 바로 들어갈 수 없는 주유소일 가능성이 높다. 실측 검증(상위 3개)이 이런 후보를 상한 초과로 걸러낼 수는 있지만, 미검증 후보는 추정값으로 남는다. **사용자 결정 필요**: 서울 도시고속도로 이름(올림픽대로, 강변북로, 내부순환로, 북부·동부·서부간선도로 등)을 고속도로 판정에 더할지. 결정 전까지 SPEC대로 "고속도로·고속화도로"만 쓴다(`HIGHWAY_NAME_KEYWORDS`).
+  - 자동차전용도로: 강변북로는 도로명에 "고속도로"가 없어 일반 구간(800m 회랑)으로 판정된다. fixture 50곳 기준 강변북로 경로의 휘발유 후보 4곳이 경로에서 133~751m 떨어져 있었다. 강변북로에서 바로 들어갈 수 없는 주유소일 가능성이 높다. 실측 검증(상위 3개)이 이런 후보를 상한 초과로 걸러낼 수는 있지만, 미검증 후보는 추정값으로 남는다. → 2026-11-20 도시고속도로 이름 목록을 더하기로 결정(위 항목).
   - 카카오 로컬 공식 문서(https://developers.kakao.com/docs/ko/local/dev-guide): `GET https://dapi.kakao.com/v2/local/search/keyword.json`, `query`(필수), `x`(경도)·`y`(위도), `size` 1~15. SPEC의 최대 10건에 맞춰 `size=10`.
 - 결정:
   - START_SKIP은 경로상 진행 거리(`ST_LineLocatePoint × 경로 길이`) 300m 미만을 뺀다(직선거리가 아님).

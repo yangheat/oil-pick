@@ -310,3 +310,14 @@ async def test_events_and_healthz(sessions):
     assert h.status_code == 200
     hj = h.json()
     assert hj["db"] == "ok" and hj["last_collected_at"].startswith("2026-11-20T11:00")
+
+
+async def test_urban_expressway_uses_highway_corridor(sessions):
+    """강변북로(도시고속도로) 구간은 150m 회랑: 경로에서 133~751m 떨어진 주유소 중 150m 넘는 곳은 빠진다."""
+    route = _route("kakao_directions_expressway.json")
+    await load(sessions, STATIONS)
+    fresh = {s["id"] for s in STATIONS if "gasoline" in s["prices"]}
+    expected = expected_ids(route, STATIONS, fresh)
+    got = await _repo_ids(sessions, route, "gasoline")
+    assert got == expected
+    assert not {"A0000228", "A0000238", "A0009392"} & got  # 강변북로에서 590m 이상

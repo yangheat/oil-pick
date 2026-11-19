@@ -12,6 +12,7 @@ from app.core.constants import (
     ESTIMATE_FACTOR,
     HIGHWAY_CORRIDOR_M,
     HIGHWAY_NAME_KEYWORDS,
+    HIGHWAY_ROAD_NAMES,
     MAX_DETOUR_M,
     MAX_DETOUR_S,
     MAX_VERIFY_CALLS,
@@ -100,7 +101,7 @@ class SearchResult:
 
 
 def is_highway(road_name: str) -> bool:
-    return any(k in road_name for k in HIGHWAY_NAME_KEYWORDS)
+    return any(k in road_name for k in HIGHWAY_NAME_KEYWORDS + HIGHWAY_ROAD_NAMES)
 
 
 def split_route(route: Route) -> tuple[Coords, list[Coords], list[Coords]]:

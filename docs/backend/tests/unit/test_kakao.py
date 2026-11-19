@@ -49,11 +49,11 @@ def test_highway_by_road_name(fx):
     assert len(highway) == 15 and len(general) == 8
 
 
-def test_expressway_without_keyword_is_general(fx):
-    # 강변북로(자동차전용도로)는 이름에 "고속도로"가 없어 일반 구간으로 판정된다(DECISIONS 2026-11-19 M2).
+def test_urban_expressway_is_highway(fx):
+    # 강변북로는 이름에 "고속도로"가 없지만 도시고속도로 목록으로 고속도로 구간이 된다(DECISIONS 2026-11-20).
     r = parse_directions(fx("kakao_directions_expressway.json"))
-    assert "강변북로" in {rd.name for rd in r.roads}
-    assert not any(is_highway(rd.name) for rd in r.roads)
+    assert {rd.name for rd in r.roads if is_highway(rd.name)} == {"강변북로"}
+    assert not is_highway("여의대방로") and not is_highway("우면산로") and not is_highway("양재대로")
 
 
 async def test_route_request_params_and_quota():

@@ -127,7 +127,7 @@ events(id bigserial primary key, install_id text, name text, props jsonb, create
 ### 6.2 처리 순서
 
 1. **기본 경로** 1회 조회(`recommend` 또는 `distance`). 총거리, 총시간, 도로 구간별 좌표열과 도로명을 얻는다.
-2. **고속도로 구간 판정**: 도로명에 "고속도로"·"고속화도로"가 있으면 highway. 응답에 도로 종별 필드는 없다(M0 확인). 도로명으로만 판정한다.
+2. **고속도로 구간 판정**: 도로명에 "고속도로"·"고속화도로"가 있거나, 도로명이 서울 도시고속도로(올림픽대로, 강변북로, 내부순환로, 북부간선도로, 동부간선도로, 강남순환로, 분당수서로)이면 highway. 응답에 도로 종별 필드는 없다(M0 확인). 도로명으로만 판정한다.
 3. **회랑 필터**(SQL 1회): 일반 구간 CORRIDOR_M, 고속도로 구간 HIGHWAY_CORRIDOR_M 이내이고 요청 유종의 유효 가격이 있는 주유소. 후보별 `progress`(ST_LineLocatePoint)와 `perp_m`(ST_Distance)을 구하고, 출발점에서 START_SKIP_M 이내는 제외한다.
 4. **기준가**: 후보 가격의 중앙값. 후보가 3개 미만이면 `baseline_price = null`로 두고 절약액을 표시하지 않는다.
 5. **사전 정렬**: `est_detour_m = perp_m × ESTIMATE_FACTOR`로 순이득을 계산해 내림차순.
