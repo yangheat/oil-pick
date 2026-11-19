@@ -1,0 +1,12 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.dart_tool/
+build/
+.idea/
+.vscode/
+.claude/settings.local.json
