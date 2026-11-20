@@ -31,7 +31,6 @@ class CandidateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final saving = savingText(candidate);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -59,18 +58,9 @@ class CandidateCard extends StatelessWidget {
               ),
               Text('${formatWon(candidate.price).replaceAll('원', '')}원/L', style: t.titleLarge),
             ]),
-            if (saving != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                saving,
-                style: t.bodyLarge?.copyWith(
-                  color: (candidate.netSaving ?? 0) > 0 ? cs.primary : null,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            const SizedBox(height: 10),
             const SizedBox(height: 4),
-            Text(detourText(candidate), style: t.bodyMedium),
+            Text(detourText(candidate), style: t.titleSmall),
             if (showActions) ...[
               const SizedBox(height: 12),
               BigButton(

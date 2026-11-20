@@ -13,7 +13,7 @@ import '../result/result_screen.dart';
 import '../search/search_screen.dart';
 import '../settings/settings_screen.dart';
 
-/// 홈: 목적지 검색창, 즐겨찾기 칩, 주변 3km 순이득 TOP 5(SPEC 8.1).
+/// 홈: 목적지 검색창, 즐겨찾기 칩, 주변 3km 추천 TOP 5(SPEC 8.1).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -79,7 +79,7 @@ class HomeScreen extends ConsumerWidget {
               ),
           ]),
           const SizedBox(height: 24),
-          Text('주변 3km 순이득 TOP $nearbyLimit', style: t.titleMedium),
+          Text('주변 3km 추천 TOP $nearbyLimit', style: t.titleMedium),
           const SizedBox(height: 12),
           if (loc.hasValue && !loc.requireValue.ok)
             _locationGuide(context, ref, loc.requireValue.status)

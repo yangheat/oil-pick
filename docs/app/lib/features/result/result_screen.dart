@@ -25,7 +25,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   final int _nonce = DateTime.now().microsecondsSinceEpoch;
   String _priority = 'recommend';
   SortMode _sort = SortMode.netSaving;
-  final Set<CandidateFilter> _filters = {};
 
   SearchKey _key(LatLng origin, UserSettings s) => (
         oLat: origin.lat,
@@ -109,12 +108,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           child: Wrap(spacing: 8, children: [
             for (final m in SortMode.values)
               ChoiceChip(label: Text(m.label), selected: _sort == m, onSelected: (_) => setState(() => _sort = m)),
-            for (final f in CandidateFilter.values)
-              FilterChip(
-                label: Text(f.label),
-                selected: _filters.contains(f),
-                onSelected: (on) => setState(() => on ? _filters.add(f) : _filters.remove(f)),
-              ),
           ]),
         ),
       );
@@ -122,7 +115,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Widget _list(SearchResult d, UserSettings settings) {
     final now = DateTime.now();
     final best = bestStationId(d.candidates);
-    final shown = sortCandidates(filterCandidates(d.candidates, _filters), _sort);
+    final shown = sortCandidates(d.candidates, _sort);
     final notice = d.sourceNotice.isEmpty ? defaultSourceNotice : d.sourceNotice;
 
     final children = <Widget>[];
@@ -131,12 +124,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     }
     if (d.candidates.isEmpty) {
       children.add(const _Empty('경로상에 추천할 주유소가 없어요'));
-    } else if (shown.isEmpty) {
-      children.add(const _Empty('조건에 맞는 주유소가 없어요. 필터를 해제해 보세요'));
     } else {
-      if (noMeaningfulGain(d.candidates)) {
-        children..add(const InfoBanner('경로상 주유소 가격 차이가 크지 않아요'))..add(const SizedBox(height: 12));
-      }
       for (final c in shown) {
         children.add(CandidateCard(
           key: ValueKey(c.stationId),

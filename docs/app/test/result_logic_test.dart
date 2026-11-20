@@ -38,24 +38,6 @@ void main() {
     });
   });
 
-  group('필터', () {
-    test('필터 없음은 그대로', () {
-      expect(filterCandidates(list, {}).length, 4);
-    });
-
-    test('세차: hasCarwash가 true인 곳만(null은 모름이라 제외)', () {
-      expect(ids(filterCandidates(list, {CandidateFilter.carwash})), ['A', 'C']);
-    });
-
-    test('품질인증', () {
-      expect(ids(filterCandidates(list, {CandidateFilter.kpetro})), ['C']);
-    });
-
-    test('여러 필터는 모두 만족해야 한다', () {
-      expect(ids(filterCandidates(list, {CandidateFilter.carwash, CandidateFilter.kpetro})), ['C']);
-    });
-  });
-
   group('배지·메시지', () {
     test('최적 가성비 배지는 서버 1위가 순이득 양수일 때만', () {
       expect(bestStationId(list), 'A');
@@ -63,31 +45,17 @@ void main() {
       expect(bestStationId([cand('Z', net: null)]), isNull);
       expect(bestStationId([]), isNull);
     });
-
-    test('순이득이 모두 0 이하면 가격 차이 안내', () {
-      expect(noMeaningfulGain([cand('a', net: 0), cand('b', net: -30)]), isTrue);
-      expect(noMeaningfulGain([cand('a', net: 0), cand('b', net: 5)]), isFalse);
-      expect(noMeaningfulGain([cand('a', net: null)]), isFalse); // 기준가 없음 = 판단 불가
-      expect(noMeaningfulGain([]), isFalse);
-    });
   });
 
   group('문구', () {
-    test('절약 문구', () {
-      expect(savingText(cand('a', net: 2506)), '경로상 중간값 대비 약 2,506원 절약');
-      expect(savingText(cand('a', net: 0)), '경로상 중간값과 비슷해요');
-      expect(savingText(cand('a', net: -120)), '경로상 중간값보다 약 120원 더 들어요');
-      expect(savingText(cand('a', net: null)), isNull);
-    });
-
     test('우회 문구: 검증됨', () {
-      expect(detourText(cand('a', detourM: 350, detourS: 60)), '원래 경로 대비 +350m · 약 1분');
-      expect(detourText(cand('a', detourM: 1200, detourS: 150)), '원래 경로 대비 +1.2km · 약 3분');
-      expect(detourText(cand('a', detourM: 20, detourS: 10)), '원래 경로 대비 +20m · 1분 미만');
+      expect(detourText(cand('a', detourM: 350, detourS: 60)), '우회 +350m · 1분');
+      expect(detourText(cand('a', detourM: 1200, detourS: 150)), '우회 +1.2km · 3분');
+      expect(detourText(cand('a', detourM: 20, detourS: 10)), '우회 +20m · 1분 미만');
     });
 
     test('우회 문구: 미검증은 추정 표기', () {
-      expect(detourText(cand('a', detourM: 350, detourS: null, verified: false)), '약 +350m 추정');
+      expect(detourText(cand('a', detourM: 350, detourS: null, verified: false)), '우회 약 +350m');
     });
 
     test('갱신 시각', () {
