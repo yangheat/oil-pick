@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/tokens.dart';
 import '../../core/models.dart';
 import '../../core/widgets.dart';
 import 'result_logic.dart';
@@ -34,7 +35,7 @@ class CandidateCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.boxAll,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),

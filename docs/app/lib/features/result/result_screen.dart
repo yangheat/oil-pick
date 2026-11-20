@@ -120,7 +120,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
     final children = <Widget>[];
     if (d.degraded != null) {
-      children..add(InfoBanner(degradedBanner(d.degraded), icon: Icons.warning_amber_rounded))..add(const SizedBox(height: 12));
+      children..add(InfoBanner(degradedBanner(d.degraded)))..add(const SizedBox(height: 12));
     }
     if (d.candidates.isEmpty) {
       children.add(const _Empty('경로상에 추천할 주유소가 없어요'));

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config.dart';
+import '../../core/design/tokens.dart';
 import '../../core/location.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
@@ -56,13 +57,13 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(padding: const EdgeInsets.all(16), children: [
           InkWell(
             onTap: () => _openSearch(context),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: AppRadius.boxAll,
             child: Container(
               height: kButtonHeight,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: AppRadius.boxAll,
               ),
               child: const Row(children: [Icon(Icons.search), SizedBox(width: 12), Text('어디로 가세요?')]),
             ),
@@ -85,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
             _locationGuide(context, ref, loc.requireValue.status)
           else
             nearby.when(
-              loading: () => const CardSkeleton(count: 2),
+              loading: () => const CardSkeleton(count: 2, boxFirst: false),
               error: (e, _) => ErrorRetry(
                 message: e is Exception ? e.toString() : '주변 주유소를 불러오지 못했어요',
                 onRetry: () {

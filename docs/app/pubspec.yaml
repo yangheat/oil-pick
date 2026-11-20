@@ -64,6 +64,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # 글꼴: Wanted Sans(SIL OFL 1.1). Regular 400 / ExtraBold 800만 번들한다(DESIGN 5.2).
+  # OFL.txt는 라이선스 조건에 따라 글꼴과 함께 앱에 포함한다.
+  assets:
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: WantedSans
+      fonts:
+        - asset: assets/fonts/WantedSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/WantedSans-ExtraBold.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

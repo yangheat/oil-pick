@@ -7,6 +7,7 @@
 - `docs/SPEC.md`: 기획서. 무엇을 만들지의 유일한 기준이다.
 - `docs/PROGRESS.md`: 현재 단계와 다음 할 일. 세션을 시작하면 먼저 읽고, 끝내기 전에 갱신한다.
 - `docs/DECISIONS.md`: SPEC과 다르게 정한 것, `[확인 필요]` 항목의 검증 결과.
+- `docs/DESIGN.md`: 디자인 기획서. 앱 화면의 색·글꼴·배치·모션을 고칠 때의 기준이다. 마일스톤과 따로 `/design D1`처럼 진행한다(사람용 순서는 `docs/DESIGN_WORKFLOW.md`, 시안은 `docs/design-refs/mockup.html`).
 - `docs/WORKFLOW.md`: 사람이 읽는 작업 순서와 단계별 권장 모델.
 
 ## 작업 방식

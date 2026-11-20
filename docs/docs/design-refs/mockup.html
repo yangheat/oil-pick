@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주유픽 디자인 시안</title>
+<!--
+  docs/DESIGN.md를 그림으로 옮긴 참고 시안. 구현의 기준은 DESIGN.md이고, 둘이 다르면 DESIGN.md가 맞다.
+  화면 폭 360dp 기준, 1px = 1dp. 주유소 이름·가격·브랜드 이름은 지어낸 예시다.
+  글꼴은 확정된 Wanted Sans를 CDN에서 불러온다. 못 불러오면 기기 글꼴로 보인다.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+:root{--page:#E9EAE6;--pagetext:#14171A}
+.screen{--ink:#14171A;--inkSub:#5B6168;--paper:#FFFFFF;--paperSunk:#F2F3F0;--line:#DFE1DC;--gain:#0B7A43;--mark:#FFC400;--warn:#8A5A00;--onInk:#FFFFFF;--onMark:#14171A}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 64px;background:var(--page);color:var(--pagetext);font-family:"Wanted Sans Variable","Wanted Sans",system-ui,sans-serif}
+h1{font-size:20px;font-weight:800;margin:0 0 4px}
+.note{font-size:13px;color:#5B6168;margin:0 0 28px;max-width:720px;line-height:1.6}
+.board{display:flex;flex-wrap:wrap;gap:32px 28px;align-items:flex-start}
+figure{margin:0}
+figcaption{font-size:13px;font-weight:800;margin-bottom:10px}
+figcaption span{font-weight:400;color:#5B6168}
+.screen{width:360px;min-height:740px;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.4;padding:12px 20px 24px;position:relative;overflow:hidden}
+.screen *{margin:0}
+.num{font-variant-numeric:tabular-nums;font-weight:800}
+.xl{font-size:40px;line-height:1.1}.l{font-size:24px;line-height:1.2}
+.title{font-size:20px;font-weight:800}
+.b{font-weight:800}
+.label{font-size:14px}.cap{font-size:12px}
+.sub{color:var(--inkSub)}
+.gain{color:var(--gain)}
+.unit{font-size:12px;font-weight:400}
+.bar{height:48px;display:flex;align-items:center;justify-content:space-between;margin:0 -8px;padding:0 8px}
+.ico{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.btn.fill{background:var(--ink);color:var(--onInk)}
+.btn.line{border:1px solid var(--ink)}
+.textbtn{height:48px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--inkSub)}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-top:16px}
+.tabs div{padding-bottom:10px;color:var(--inkSub)}
+.tabs .on{color:var(--ink);font-weight:800;box-shadow:0 2px 0 var(--ink)}
+.sortrow{display:flex;align-items:center;gap:12px;margin:12px -20px 16px 0;font-size:14px;overflow:hidden;white-space:nowrap}
+.sortrow>*{flex:none}
+.sortrow .vr{width:1px;height:16px;background:var(--line)}
+.sortrow .on{font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.sortrow .off{color:var(--inkSub)}
+.chip{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--ink);color:var(--onInk);border-color:var(--ink)}
+.best{border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.tag{display:inline-block;background:var(--mark);color:var(--onMark);font-size:12px;font-weight:800;padding:4px 10px}
+.best .in{padding:12px 16px 4px}
+.detour{margin-top:4px;font-size:14px}
+.detour b{font-weight:800}
+.detour.est{color:var(--inkSub)}
+.namerow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.row{border-top:1px solid var(--line);padding:16px 0}
+.rank{display:flex;gap:14px}
+.rank>.num{width:18px;color:var(--inkSub)}
+.rank>div:last-child{flex:1;min-width:0}
+.search{height:56px;background:var(--paperSunk);border-radius:8px;display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--inkSub)}
+.chips{display:flex;gap:8px;margin:12px -20px 0 0;overflow:hidden}
+.notice{border-left:3px solid var(--warn);padding:2px 0 2px 12px;font-size:14px;margin-bottom:16px}
+.source{font-size:12px;color:var(--inkSub);text-align:center;border-top:1px solid var(--line);padding-top:16px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:10px 20px 24px}
+.grab{width:36px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 16px}
+.price{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px dashed var(--line)}
+.price:first-of-type{border-top:none}
+.steps{display:flex;gap:6px;margin:8px 0 28px}
+.steps i{flex:1;height:4px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.opt{height:64px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-top:10px}
+.opt.on{border:2px solid var(--ink);padding:0 15px}
+.q{font-size:28px;font-weight:800;line-height:1.25}
+.bottom{position:absolute;left:20px;right:20px;bottom:24px}
+/* 추가 화면(로딩, 정렬, 광고, 안내, 시트, 검색, 온보딩 3·4단계, 설정) */
+.screen.fixed{height:740px}
+.sk{color:transparent!important;background:var(--paperSunk);animation:skpulse 1.2s ease-in-out infinite alternate}
+.sk *{color:transparent!important}
+.best.skbox{border-color:var(--paperSunk)}
+@keyframes skpulse{from{opacity:1}to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.tag.sm{padding:2px 8px;margin-bottom:6px}
+.third{position:absolute;left:20px;right:20px;top:246px}
+.clip{overflow:hidden}
+.ad{background:var(--paperSunk);margin:0 -20px;padding:12px 20px 0}
+.ad i{display:block;background:var(--line)}
+.adlink{height:48px;display:flex;align-items:center;justify-content:flex-end;font-size:14px;font-weight:800}
+.sheetrow{height:56px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.caret{display:inline-block;width:2px;height:22px;background:var(--ink);vertical-align:middle}
+.search.input{color:var(--ink)}
+.item{min-height:56px;display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:none}
+.item>div{min-width:0}
+.group{font-size:14px;color:var(--inkSub);margin:24px 0 4px}
+.fieldlabel{font-size:14px;color:var(--inkSub);margin:20px 0 8px}
+.field{height:56px;background:var(--paperSunk);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
+.field .fu{color:var(--inkSub);flex:none}
+.opt.s56{height:56px;margin-top:8px}
+.divider{border-top:1px solid var(--line);margin-top:24px}
+.divider+.group{margin-top:20px}
+.bottom .textbtn{margin-top:4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10" height="11" rx="1.5"/><path d="M6 15V5.5A1.5 1.5 0 0 1 7.5 4H15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></symbol>
+  <symbol id="i-work" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V5h6v2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></symbol>
+</svg>
+
+<h1>주유픽 디자인 시안</h1>
+<p class="note">docs/DESIGN.md를 그림으로 옮긴 참고용 시안입니다. 화면 폭 360dp, 실제 크기(버튼 56dp, 1위 순이득 40sp)로 그렸습니다. 주유소 이름·가격·브랜드 이름은 예시입니다.</p>
+
+<div class="board">
+
+<figure>
+<figcaption>결과 <span>· DESIGN 7.1</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">10.0km · 18분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준 · 중간값 1,680원/L<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip on">품질인증</span></div>
+
+  <div class="best">
+    <span class="tag">최적 가성비</span>
+    <div class="in">
+      <p class="cap sub">경로상 중간값 대비</p>
+      <p>약 <span class="num xl gain">2,553원</span> 절약</p>
+      <p class="detour">원래 경로 대비 <b>+350m</b> · 약 1분</p>
+      <div class="namerow" style="margin-top:16px">
+        <div style="min-width:0"><p class="b">한남대로주유소</p><p class="cap sub">SK에너지 · 3시간 전 갱신</p></div>
+        <p class="num l">1,615<span class="unit">원/L</span></p>
+      </div>
+      <div class="btn fill" style="margin-top:16px">카카오내비로 경유지 안내</div>
+      <div class="textbtn">다른 내비</div>
+    </div>
+  </div>
+
+  <div class="row" style="border-top:none;padding-top:20px">
+    <p class="cap sub" style="margin-top:0">경로상 중간값 대비</p>
+    <p>약 <span class="num l gain">1,720원</span> 절약</p>
+    <p class="detour est">약 <b>+1.2km</b> 추정</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">서초제일주유소</p><p class="cap sub">GS칼텍스 · 5시간 전 갱신</p></div>
+      <p class="num l">1,629<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn line" style="margin-top:14px">카카오내비로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 순이득이 모두 0 이하 <span>· 7.1, 6.1</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 수원시청</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">31.3km · 45분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준 · 중간값 1,672원/L<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span></div>
+  <p class="notice">경로상 주유소 가격 차이가 크지 않아요</p>
+
+  <div class="row">
+    <p style="margin-top:0">경로상 중간값과 비슷해요</p>
+    <p class="detour">원래 경로 대비 <b>+200m</b> · 1분 미만</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">양재나들목주유소</p><p class="cap sub">현대오일뱅크 · 2시간 전 갱신</p></div>
+      <p class="num l">1,672<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn fill" style="margin-top:14px">네이버지도로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+  <div class="row">
+    <p style="margin-top:0">경로상 중간값보다 약 720원 더 들어요</p>
+    <p class="detour">원래 경로 대비 <b>+800m</b> · 약 2분</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">죽전휴게소주유소</p><p class="cap sub">S-OIL · 4시간 전 갱신</p></div>
+      <p class="num l">1,689<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn line" style="margin-top:14px">네이버지도로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+  <p class="source">유가정보 출처: 한국석유공사 오피넷</p>
+</div>
+</figure>
+
+<figure>
+<figcaption>홈 <span>· 7.2</span></figcaption>
+<div class="screen">
+  <div class="bar"><span class="title">주유픽</span><svg class="ico"><use href="#i-gear"/></svg></div>
+  <div class="search" style="margin-top:8px"><svg class="ico" style="width:20px;height:20px"><use href="#i-search"/></svg>어디로 가세요?</div>
+  <div class="chips"><span class="chip">집</span><span class="chip">회사</span><span class="chip">강남역</span><span class="chip">수원시청</span><span class="chip">김포공항</span></div>
+
+  <p class="title" style="margin:32px 0 12px">주변 3km 순이득 TOP 5</p>
+
+  <div class="row rank">
+    <p class="num l">1</p>
+    <div>
+      <span class="tag" style="padding:2px 8px;margin-bottom:6px">최적 가성비</span>
+      <p style="margin-top:0">약 <span class="num l gain">2,310원</span> 절약</p>
+      <p class="detour est">왕복 약 <b>900m</b></p>
+      <div class="namerow" style="margin-top:12px">
+        <div style="min-width:0"><p class="b">한남대로주유소</p><p class="cap sub">SK에너지 · 3시간 전 갱신</p></div>
+        <p class="num" style="font-size:20px">1,615<span class="unit">원/L</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="row rank">
+    <p class="num l">2</p>
+    <div>
+      <p style="margin-top:0">약 <span class="num l gain">1,840원</span> 절약</p>
+      <p class="detour est">왕복 약 <b>1.4km</b></p>
+      <div class="namerow" style="margin-top:12px">
+        <div style="min-width:0"><p class="b">이태원주유소</p><p class="cap sub">현대오일뱅크 · 1시간 전 갱신</p></div>
+        <p class="num" style="font-size:20px">1,622<span class="unit">원/L</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="row rank">
+    <p class="num l">3</p>
+    <div>
+      <p style="margin-top:0">경로상 중간값과 비슷해요</p>
+      <p class="detour est">왕복 약 <b>1.8km</b></p>
+      <div class="namerow" style="margin-top:12px">
+        <div style="min-width:0"><p class="b">보광주유소</p><p class="cap sub">S-OIL · 6시간 전 갱신</p></div>
+        <p class="num" style="font-size:20px">1,668<span class="unit">원/L</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>상세 바텀시트 <span>· 7.3</span></figcaption>
+<div class="screen">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <p class="title">한남대로주유소</p>
+    <p class="label sub">SK에너지</p>
+    <p class="label sub">세차 · 품질인증</p>
+    <p class="detour">원래 경로 대비 <b>+350m</b> · 약 1분</p>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 8px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <p class="label">서울 용산구 한남대로 100</p><svg class="ico" style="width:20px;height:20px;flex:none"><use href="#i-copy"/></svg>
+    </div>
+
+    <div class="price"><div><p class="b">휘발유</p><p class="cap sub">3시간 전 갱신</p></div><p class="num l">1,615<span class="unit">원/L</span></p></div>
+    <div class="price"><div><p>경유</p><p class="cap sub">3시간 전 갱신</p></div><p class="num l" style="font-weight:400">1,498<span class="unit">원/L</span></p></div>
+    <div class="price"><div><p>고급휘발유</p><p class="cap sub">1일 전 갱신</p></div><p class="num l" style="font-weight:400">1,889<span class="unit">원/L</span></p></div>
+
+    <p class="cap sub" style="text-align:center;margin:12px 0 20px">유가정보 출처: 한국석유공사 오피넷</p>
+    <div class="btn fill">카카오내비로 경유지 안내</div>
+    <div class="btn line" style="margin-top:8px">카카오내비로 주유소만 안내</div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>온보딩 1단계 <span>· 7.4</span></figcaption>
+<div class="screen">
+  <div class="bar"></div>
+  <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
+  <p class="q">주로 쓰는 내비를<br>골라 주세요</p>
+  <p class="sub" style="margin:8px 0 22px">추천한 주유소를 이 내비로 바로 열어 드려요</p>
+  <div class="opt on"><span class="b">카카오내비</span><svg class="ico"><use href="#i-check"/></svg></div>
+  <div class="opt"><div><p>TMAP</p><p class="cap sub">경유지 전달이 안 돼 주유소만 안내해요</p></div></div>
+  <div class="opt"><span>네이버지도</span></div>
+  <div class="bottom"><div class="btn fill">다음</div></div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 로딩 <span>· 8.1</span></figcaption>
+<div class="screen fixed">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap" style="margin:-6px 0 0 32px"><span class="sk">10.0km · 18분</span></p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준</p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip">품질인증</span></div>
+
+  <div class="best skbox">
+    <span class="tag sk">최적 가성비</span>
+    <div class="in">
+      <p class="cap"><span class="sk">경로상 중간값 대비</span></p>
+      <p><span class="sk num xl">약 2,553원</span></p>
+      <p class="detour"><span class="sk">원래 경로 대비 +350m · 약 1분</span></p>
+      <div class="namerow" style="margin-top:16px">
+        <div style="min-width:0"><p class="b"><span class="sk">한남대로주유소</span></p><p class="cap"><span class="sk">SK에너지 · 3시간 전 갱신</span></p></div>
+        <p class="num l"><span class="sk">1,615원</span></p>
+      </div>
+      <div class="btn sk" style="margin-top:16px">카카오내비로 경유지 안내</div>
+      <div class="textbtn"><span class="sk">다른 내비</span></div>
+    </div>
+  </div>
+
+  <div class="row" style="border-top:none;padding-top:20px">
+    <p class="cap"><span class="sk">경로상 중간값 대비</span></p>
+    <p><span class="sk num l">약 1,720원 절약</span></p>
+    <p class="detour"><span class="sk">약 +1.2km 추정</span></p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b"><span class="sk">서초제일주유소</span></p><p class="cap"><span class="sk">GS칼텍스 · 5시간 전 갱신</span></p></div>
+      <p class="num l"><span class="sk">1,629원</span></p>
+    </div>
+    <div class="btn sk" style="margin-top:14px">카카오내비로 경유지 안내</div>
+    <div class="textbtn"><span class="sk">다른 내비</span></div>
+  </div>
+  <div class="row">
+    <p class="cap"><span class="sk">경로상 중간값 대비</span></p>
+    <p><span class="sk num l">약 1,240원 절약</span></p>
+    <p class="detour"><span class="sk">원래 경로 대비 +600m · 약 2분</span></p>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 최저가순 + 추정 안내 <span>· 7.1</span></figcaption>
+<div class="screen fixed">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">10.0km · 18분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준 · 중간값 1,680원/L<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="off">순이득순</span><span class="on">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip">품질인증</span></div>
+  <p class="notice">일부 우회 거리를 실측하지 못해 추정값으로 보여드려요</p>
+
+  <div class="row" style="border-top:none;padding-top:4px">
+    <p class="cap sub">경로상 중간값 대비</p>
+    <p>약 <span class="num l gain">1,940원</span> 절약</p>
+    <p class="detour est">약 <b>+2.1km</b> 추정</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">반포주유소</p><p class="cap sub">S-OIL · 2시간 전 갱신</p></div>
+      <p class="num l">1,609<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn fill" style="margin-top:14px">카카오내비로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+  <div class="row">
+    <span class="tag sm">최적 가성비</span>
+    <p class="cap sub">경로상 중간값 대비</p>
+    <p>약 <span class="num l gain">2,553원</span> 절약</p>
+    <p class="detour">원래 경로 대비 <b>+350m</b> · 약 1분</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">한남대로주유소</p><p class="cap sub">SK에너지 · 3시간 전 갱신</p></div>
+      <p class="num l">1,615<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn line" style="margin-top:14px">카카오내비로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 광고 자리 <span>· 7.1, SPEC 8.3</span></figcaption>
+<div class="screen fixed">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">10.0km · 18분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준 · 중간값 1,680원/L<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip">품질인증</span></div>
+
+  <div class="clip">
+    <div class="row" style="border-top:none;margin-top:-75px">
+      <p class="cap sub">경로상 중간값 대비</p>
+      <p>약 <span class="num l gain">1,240원</span> 절약</p>
+      <p class="detour">원래 경로 대비 <b>+600m</b> · 약 2분</p>
+      <div class="namerow" style="margin-top:12px">
+        <div style="min-width:0"><p class="b">반포주유소</p><p class="cap sub">S-OIL · 2시간 전 갱신</p></div>
+        <p class="num l">1,641<span class="unit">원/L</span></p>
+      </div>
+      <div class="btn line" style="margin-top:14px">카카오내비로 경유지 안내</div>
+      <div class="textbtn">다른 내비</div>
+    </div>
+  </div>
+  <div class="ad">
+    <p class="cap sub">광고</p>
+    <i style="width:184px;height:18px;margin-top:10px"></i>
+    <i style="width:256px;height:14px;margin-top:8px"></i>
+    <div class="adlink">광고 없애기</div>
+  </div>
+  <div class="row" style="border-top:none">
+    <p class="cap sub">경로상 중간값 대비</p>
+    <p>약 <span class="num l gain">980원</span> 절약</p>
+    <p class="detour est">약 <b>+1.6km</b> 추정</p>
+    <div class="namerow" style="margin-top:12px">
+      <div style="min-width:0"><p class="b">양재나들목주유소</p><p class="cap sub">현대오일뱅크 · 2시간 전 갱신</p></div>
+      <p class="num l">1,648<span class="unit">원/L</span></p>
+    </div>
+    <div class="btn line" style="margin-top:14px">카카오내비로 경유지 안내</div>
+    <div class="textbtn">다른 내비</div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 위치 권한 안내 <span>· 8.2</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <div class="third">
+    <p class="title">현재 위치를 알아야<br>경로상 주유소를 찾을 수 있어요</p>
+    <div class="btn fill" style="margin-top:24px">위치 권한 허용</div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>결과 · 빈 결과 <span>· 8.2</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">10.0km · 18분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip">품질인증</span></div>
+  <div class="third">
+    <p class="title">경로상에 추천할 주유소가 없어요</p>
+  </div>
+  <div class="bottom"><p class="source">유가정보 출처: 한국석유공사 오피넷</p></div>
+</div>
+</figure>
+
+<figure>
+<figcaption>다른 내비 시트 <span>· navi_actions.dart</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">현위치 → 강남역</span></div>
+  <p class="cap sub" style="margin:-6px 0 0 32px">10.0km · 18분</p>
+  <p class="cap sub" style="margin:2px 0 0 32px">휘발유 40L 기준 · 중간값 1,680원/L<span style="color:var(--ink);font-weight:800;margin-left:8px">변경</span></p>
+  <div class="tabs"><div class="on">추천 경로</div><div>최단 거리</div></div>
+  <div class="sortrow"><span class="on">순이득순</span><span class="off">최저가순</span><span class="off">최소 우회순</span><i class="vr"></i><span class="chip">세차</span><span class="chip">품질인증</span></div>
+  <div class="best">
+    <span class="tag">최적 가성비</span>
+    <div class="in">
+      <p class="cap sub">경로상 중간값 대비</p>
+      <p>약 <span class="num xl gain">2,553원</span> 절약</p>
+      <p class="detour">원래 경로 대비 <b>+350m</b> · 약 1분</p>
+      <div class="namerow" style="margin-top:16px">
+        <div style="min-width:0"><p class="b">한남대로주유소</p><p class="cap sub">SK에너지 · 3시간 전 갱신</p></div>
+        <p class="num l">1,615<span class="unit">원/L</span></p>
+      </div>
+      <div class="btn fill" style="margin-top:16px">카카오내비로 경유지 안내</div>
+      <div class="textbtn">다른 내비</div>
+    </div>
+  </div>
+
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <p class="title" style="margin-bottom:12px">다른 내비로 열기</p>
+    <div class="sheetrow" style="border-top:none"><span>TMAP으로 주유소만 안내</span><svg class="ico"><use href="#i-chev"/></svg></div>
+    <div class="sheetrow"><span>네이버지도로 경유지 안내</span><svg class="ico"><use href="#i-chev"/></svg></div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>검색 · 입력 전 <span>· 7.5</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">목적지 검색</span></div>
+  <div class="search" style="margin-top:8px"><svg class="ico" style="width:20px;height:20px;flex:none"><use href="#i-search"/></svg><span><i class="caret"></i> 장소·주소를 검색하세요</span></div>
+
+  <div style="margin-top:12px">
+    <div class="item"><svg class="ico" style="flex:none"><use href="#i-home"/></svg><div><p class="b">집</p><p class="label sub">망원역</p></div></div>
+    <div class="item"><svg class="ico" style="flex:none"><use href="#i-work"/></svg><div><p class="b">회사</p><p class="label sub">판교역</p></div></div>
+  </div>
+  <p class="group">최근 목적지</p>
+  <div>
+    <div class="item"><svg class="ico" style="flex:none"><use href="#i-clock"/></svg><div><p class="b">강남역</p><p class="label sub">서울 강남구 강남대로 396</p></div></div>
+    <div class="item"><svg class="ico" style="flex:none"><use href="#i-clock"/></svg><div><p class="b">수원시청</p><p class="label sub">경기 수원시 팔달구 효원로 241</p></div></div>
+    <div class="item"><svg class="ico" style="flex:none"><use href="#i-clock"/></svg><div><p class="b">김포공항</p><p class="label sub">서울 강서구 하늘길 112</p></div></div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>검색 · 결과 <span>· 7.5</span></figcaption>
+<div class="screen">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">목적지 검색</span></div>
+  <div class="search input" style="margin-top:8px"><svg class="ico" style="width:20px;height:20px;flex:none"><use href="#i-search"/></svg><span>강남역<i class="caret" style="margin-left:1px"></i></span></div>
+
+  <div style="margin-top:12px">
+    <div class="item"><div><p class="b">강남역 2호선</p><p class="label sub">서울 강남구 강남대로 396</p></div></div>
+    <div class="item"><div><p class="b">강남역 신분당선</p><p class="label sub">서울 강남구 강남대로 지하 396</p></div></div>
+    <div class="item"><div><p class="b">강남역 11번 출구</p><p class="label sub">서울 강남구 역삼동 816</p></div></div>
+    <div class="item"><div><p class="b">강남역사거리</p><p class="label sub">서울 강남구 역삼동 858</p></div></div>
+    <div class="item"><div><p class="b">강남역 공영주차장</p><p class="label sub">서울 강남구 역삼동 823</p></div></div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>온보딩 3단계 <span>· 7.4</span></figcaption>
+<div class="screen">
+  <div class="bar"><svg class="ico"><use href="#i-back"/></svg></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <p class="q">주유량과 연비를<br>알려 주세요</p>
+  <p class="sub" style="margin-top:8px">절약 금액 계산에 쓰여요. 건너뛰면 40L, 12km/L로 계산해요</p>
+  <div class="tabs" style="margin-top:20px"><div class="on">리터(L)</div><div>금액(원)</div></div>
+  <p class="fieldlabel">1회 주유량</p>
+  <div class="field"><span class="num l">40</span><span class="fu">L</span></div>
+  <p class="fieldlabel">연비</p>
+  <div class="field"><span class="sub">비워 두면 12</span><span class="fu">km/L</span></div>
+  <div class="bottom"><div class="btn fill">다음</div><div class="textbtn">건너뛰기</div></div>
+</div>
+</figure>
+
+<figure>
+<figcaption>온보딩 4단계 <span>· 7.4</span></figcaption>
+<div class="screen">
+  <div class="bar"><svg class="ico"><use href="#i-back"/></svg></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <p class="q">위치 권한이<br>필요해요</p>
+  <p class="sub" style="margin-top:8px">현재 위치에서 목적지까지의 경로와 주변 주유소를 찾는 데만 써요. 앱을 사용하는 동안에만 사용하고, 위치는 <b style="color:var(--ink)">서버에 저장하지 않아요</b></p>
+  <div class="bottom"><div class="btn fill">위치 권한 허용</div><div class="textbtn">나중에</div></div>
+</div>
+</figure>
+
+<figure>
+<figcaption>설정 <span>· 7.6</span></figcaption>
+<div class="screen fixed">
+  <div class="bar" style="justify-content:flex-start;gap:8px"><svg class="ico"><use href="#i-back"/></svg><span class="title">설정</span></div>
+  <p class="group" style="margin-top:12px">주력 내비</p>
+  <div class="opt s56 on"><span class="b">카카오내비</span><svg class="ico"><use href="#i-check"/></svg></div>
+  <div class="opt s56"><div><p>TMAP</p><p class="cap sub">경유지 전달이 안 돼 주유소만 안내해요</p></div></div>
+  <div class="opt s56"><span>네이버지도</span></div>
+  <div class="divider"></div>
+  <p class="group">유종</p>
+  <div class="opt s56 on"><span class="b">휘발유</span><svg class="ico"><use href="#i-check"/></svg></div>
+  <div class="opt s56"><span>경유</span></div>
+  <div class="opt s56"><span>고급휘발유</span></div>
+  <div class="divider"></div>
+  <p class="group">주유량·연비</p>
+  <div class="tabs" style="margin-top:8px"><div class="on">리터(L)</div><div>금액(원)</div></div>
+  <p class="fieldlabel">1회 주유량</p>
+  <div class="field"><span class="num l">40</span><span class="fu">L</span></div>
+  <p class="fieldlabel">연비</p>
+  <div class="field"><span class="sub">비워 두면 12</span><span class="fu">km/L</span></div>
+  <div class="divider"></div>
+  <p class="group">정보</p>
+  <p class="cap sub">유가정보 출처: 한국석유공사 오피넷</p>
+  <p class="cap sub" style="margin-top:4px">버전 1.0.0</p>
+</div>
+</figure>
+
+</div>
+</body>
+</html>
