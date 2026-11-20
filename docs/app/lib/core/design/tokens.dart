@@ -21,7 +21,7 @@ abstract final class AppColors {
   /// 행 구분선, 테두리.
   static const line = Color(0xFFDFE1DC);
 
-  /// 절약 금액(양수일 때만).
+  /// 절약 금액(양수일 때만). 결과 화면에는 절약 금액이 없어 현재 쓰는 곳이 없다(DECISIONS 2026-11-21 D2).
   static const gain = Color(0xFF0B7A43);
 
   /// "최적 가성비" 표시 한 곳. 바탕·굵은 선으로만 쓰고 글자색으로 쓰지 않는다.
@@ -90,10 +90,10 @@ abstract final class AppText {
     letterSpacing: 0,
   );
 
-  /// 1위 후보의 순이득 금액.
+  /// 1위 후보의 가격(DESIGN 6.1. 절약 금액은 SPEC 8.1에 따라 화면에 쓰지 않는다).
   static final figureXL = _base.copyWith(fontSize: 40, fontWeight: AppFont.heavy, height: 1.1);
 
-  /// 목록 행의 순이득, 상세 시트의 가격.
+  /// 목록 행의 가격, 상세 시트의 가격.
   static final figureL = _base.copyWith(fontSize: 24, fontWeight: AppFont.heavy, height: 1.15);
 
   /// 온보딩 질문(7.4).

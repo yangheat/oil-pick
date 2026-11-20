@@ -116,7 +116,9 @@ void main() {
     expect(yB, lessThan(yA));
     expect(find.text('세차'), findsNothing);
     expect(find.text('품질인증'), findsNothing);
-    await tester.scrollUntilVisible(find.text('유가정보 출처: 한국석유공사 오피넷'), 300, scrollable: find.byType(Scrollable).first);
+    // 상단의 가로 탭·정렬 줄도 Scrollable이라 세로 목록을 골라 내린다(찾는 방법만 바꿈, D2).
+    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(find.text('유가정보 출처: 한국석유공사 오피넷'), 300, scrollable: list);
     expect(find.text('유가정보 출처: 한국석유공사 오피넷'), findsOneWidget);
     expect(api.routeCalls, 1, reason: '정렬은 서버를 다시 호출하지 않는다');
 

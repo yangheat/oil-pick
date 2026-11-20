@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
             _locationGuide(context, ref, loc.requireValue.status)
           else
             nearby.when(
-              loading: () => const CardSkeleton(count: 2, boxFirst: false),
+              loading: () => const CardSkeleton(count: 2, boxFirst: false, actions: false),
               error: (e, _) => ErrorRetry(
                 message: e is Exception ? e.toString() : '주변 주유소를 불러오지 못했어요',
                 onRetry: () {
@@ -134,9 +134,10 @@ class HomeScreen extends ConsumerWidget {
       return const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: Text('주변 3km에 주유소가 없어요')));
     }
     return Column(children: [
-      for (final c in top)
+      for (final (i, c) in top.indexed)
         CandidateCard(
           candidate: c,
+          topLine: i > 0,
           now: now,
           navi: settings.navi,
           isBest: c.stationId == best,

@@ -71,14 +71,18 @@ class ErrorRetry extends StatelessWidget {
 }
 
 /// 로딩 스켈레톤: 실제 후보 배치와 같은 위치·크기의 `paperSunk` 막대(DESIGN 8.1).
-/// 첫 항목은 1위 상자, 나머지는 선으로 나눈 행 모양이다. 반짝이는 효과 없이 투명도만
-/// 1.2초 주기로 오르내리고, 모션 줄이기 설정이면 멈춘다.
+/// 첫 항목은 1위 상자, 나머지는 선으로 나눈 행 모양이다. 후보와 같은 순서(가격 → 우회 →
+/// 주유소명·브랜드 → 버튼)로 그린다. 반짝이는 효과 없이 투명도만 1.2초 주기로 오르내리고,
+/// 모션 줄이기 설정이면 멈춘다.
 class CardSkeleton extends StatefulWidget {
-  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true});
+  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true});
   final int count;
 
   /// 첫 항목을 1위 상자 모양으로 그린다.
   final bool boxFirst;
+
+  /// 내비 버튼 자리를 그린다(홈 주변 목록은 버튼이 없다).
+  final bool actions;
 
   @override
   State<CardSkeleton> createState() => _CardSkeletonState();
@@ -115,37 +119,48 @@ class _CardSkeletonState extends State<CardSkeleton> with SingleTickerProviderSt
         decoration: const BoxDecoration(color: AppColors.paperSunk, borderRadius: AppRadius.boxAll),
       );
 
-  Widget _item(bool boxed) {
-    final content = Padding(
-      padding: const EdgeInsets.all(AppSpace.s16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _bar(96, 12),
-        const SizedBox(height: AppSpace.s8),
-        _bar(boxed ? 200 : 140, boxed ? 40 : 24),
-        const SizedBox(height: AppSpace.s8),
-        _bar(220, 14),
-        const SizedBox(height: AppSpace.s12),
-        Row(children: [
-          Expanded(child: _bar(160, 16)),
-          _bar(72, 24),
-        ]),
-        const SizedBox(height: AppSpace.s12),
-        _bar(double.infinity, AppSize.button),
-      ]),
-    );
+  Widget _content(bool boxed) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _bar(boxed ? 168 : 120, boxed ? 44 : 28), // 가격
+        const SizedBox(height: AppSpace.s4),
+        _bar(150, 18), // 우회
+        SizedBox(height: boxed ? AppSpace.s16 : AppSpace.s12),
+        _bar(170, 20), // 주유소명
+        const SizedBox(height: AppSpace.s4),
+        _bar(130, 14), // 브랜드·갱신
+        if (widget.actions) ...[
+          const SizedBox(height: AppSpace.s16),
+          _bar(double.infinity, AppSize.button),
+          SizedBox(height: AppSize.touch, child: Center(child: _bar(64, 16))),
+        ],
+      ]);
+
+  Widget _item(int i) {
+    final boxed = widget.boxFirst && i == 0;
     if (boxed) {
       return Container(
-        margin: const EdgeInsets.only(bottom: AppSpace.s16),
+        margin: const EdgeInsets.only(bottom: AppSpace.s8),
         decoration: BoxDecoration(
           borderRadius: AppRadius.boxAll,
-          border: Border.all(color: AppColors.line, width: AppStroke.strong),
+          border: Border.all(color: AppColors.paperSunk, width: AppStroke.strong),
         ),
-        child: content,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(width: 88, height: 24, child: ColoredBox(color: AppColors.paperSunk)), // 딱지
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
+            child: _content(true),
+          ),
+        ]),
       );
     }
+    final topLine = i > 0 && !(widget.boxFirst && i == 1);
     return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
-      child: content,
+      decoration: BoxDecoration(
+        border: topLine ? const Border(top: BorderSide(color: AppColors.line)) : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
+        child: _content(false),
+      ),
     );
   }
 
@@ -154,11 +169,92 @@ class _CardSkeletonState extends State<CardSkeleton> with SingleTickerProviderSt
         opacity: Tween<double>(begin: 0.5, end: 1).animate(_pulse),
         child: Column(
           key: const ValueKey('skeleton'),
-          children: [
-            for (var i = 0; i < widget.count; i++) _item(widget.boxFirst && i == 0),
-          ],
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (var i = 0; i < widget.count; i++) _item(i)],
         ),
       );
+}
+
+/// 밑줄 탭: 하나만 고르는 글자 줄(DESIGN 7.1 경로 옵션·정렬). 선택된 것은 800 굵기와
+/// `ink` 2 밑줄, 나머지는 `inkSub`. 알약 모양·칩을 쓰지 않는다. 각 항목의 터치 영역은 48dp.
+/// [divider]면 줄 전체 아래에 `line` 1 선을 긋고 밑줄이 그 선 위에 놓인다(경로 탭).
+/// 넘치면 줄바꿈하지 않고 가로로 민다.
+class UnderlineTabs<T> extends StatelessWidget {
+  const UnderlineTabs({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onChanged,
+    this.divider = false,
+    this.small = false,
+    this.enabled = true,
+    this.padding = EdgeInsets.zero,
+  });
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onChanged;
+  final bool divider;
+
+  /// 글자 크기를 `label`(14)로. 아니면 `body`(16).
+  final bool small;
+
+  /// false면 누를 수 없고 모두 `inkSub`(로딩 중 정렬 줄, DESIGN 8.1).
+  final bool enabled;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < values.length; i++) ...[
+        if (i > 0) SizedBox(width: small ? AppSpace.s16 : AppSpace.s24),
+        _item(values[i]),
+      ],
+    ]);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: divider ? const Border(bottom: BorderSide(color: AppColors.line)) : null,
+      ),
+      child: SingleChildScrollView(scrollDirection: Axis.horizontal, padding: padding, child: row),
+    );
+  }
+
+  Widget _item(T v) {
+    final on = v == selected;
+    final base = small ? AppText.label : AppText.body;
+    final color = enabled && on ? AppColors.ink : AppColors.inkSub;
+    final style = base.copyWith(color: color, fontWeight: on ? AppFont.heavy : AppFont.regular);
+    final underline = Border(
+      bottom: BorderSide(
+        color: on ? (enabled ? AppColors.ink : AppColors.inkSub) : Colors.transparent,
+        width: AppStroke.strong,
+      ),
+    );
+    return Semantics(
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      selected: on,
+      enabled: enabled,
+      child: InkWell(
+        onTap: enabled ? () => onChanged(v) : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.touch),
+          child: Align(
+            heightFactor: 1,
+            alignment: divider ? Alignment.bottomCenter : Alignment.center,
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: underline),
+              child: Padding(
+                padding: EdgeInsets.only(top: divider ? AppSpace.s12 : 0, bottom: divider ? AppSpace.s12 : AppSpace.s4),
+                child: Text(label(v), style: style),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// 선택 행 목록. 한 값만 고른다(DESIGN 7.4): 높이 [rowHeight], 반경 8, `line` 테두리,

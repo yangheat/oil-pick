@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/tokens.dart';
@@ -5,7 +6,13 @@ import '../../core/models.dart';
 import '../../core/widgets.dart';
 import 'result_logic.dart';
 
-/// 주유소 후보 카드(SPEC 8.1 결과 카드). 홈 주변 목록은 [showActions]=false로 간략하게 쓴다.
+/// 주유소 후보(SPEC 8.1 결과 카드, DESIGN 6·7.1). 두 숫자(가격 → 우회)를 왼쪽 위에 두고
+/// 그 아래 주유소명·브랜드·갱신 시각, 버튼 순서로 쌓는다.
+///
+/// - [boxed]: 1위 상자(`ink` 2 테두리 + "최적 가성비" 딱지, 가격 `figureXL`). 추천순일 때의 1위만.
+/// - 그 밖에는 상자 없는 행(가격 `figureL`). [isBest]면 가격 위에 작은 딱지만 붙는다.
+/// - [primaryFilled]: 주 버튼을 먹색으로 채운다(화면 맨 위 후보 하나). 아니면 테두리 버튼.
+/// - 홈 주변 목록은 [showActions]=false로 버튼 없이 쓴다.
 class CandidateCard extends StatelessWidget {
   const CandidateCard({
     super.key,
@@ -14,6 +21,9 @@ class CandidateCard extends StatelessWidget {
     required this.navi,
     required this.isBest,
     required this.onTap,
+    this.boxed = false,
+    this.primaryFilled = false,
+    this.topLine = false,
     this.showActions = true,
     this.onOtherNavi,
     this.onLaunch,
@@ -24,56 +34,122 @@ class CandidateCard extends StatelessWidget {
   final Navi navi;
   final bool isBest;
   final VoidCallback onTap;
+  final bool boxed;
+  final bool primaryFilled;
+
+  /// 행 위에 `line` 구분선을 긋는다(목록의 두 번째 행부터).
+  final bool topLine;
   final bool showActions;
   final VoidCallback? onOtherNavi;
   final VoidCallback? onLaunch;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+    final c = candidate;
+    final launch = onLaunch;
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (isBest && !boxed) const Padding(padding: EdgeInsets.only(bottom: AppSpace.s8), child: BestTag(small: true)),
+      PriceText(c.price, large: boxed),
+      const SizedBox(height: AppSpace.s4),
+      DetourText(c),
+      SizedBox(height: boxed ? AppSpace.s16 : AppSpace.s12),
+      Text(c.name, style: AppText.bodyStrong),
+      Text('${c.brand} · ${updatedText(c.priceUpdatedAt, now)}', style: AppText.caption.copyWith(color: AppColors.inkSub)),
+      if (showActions) ...[
+        const SizedBox(height: AppSpace.s16),
+        BigButton(
+          label: naviButtonLabel(navi, viaStation: true),
+          outlined: !primaryFilled,
+          onPressed: launch == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact(); // 내비 실행 버튼에만(DESIGN 8.3)
+                  launch();
+                },
+        ),
+        SizedBox(width: double.infinity, child: TextButton(onPressed: onOtherNavi, child: const Text('다른 내비'))),
+      ],
+    ]);
+
+    if (boxed) {
+      return Container(
+        key: const ValueKey('best-box'),
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.boxAll,
+          border: Border.all(color: AppColors.ink, width: AppStroke.strong),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const BestTag(),
+            Padding(padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0), child: content),
+          ]),
+        ),
+      );
+    }
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(border: topLine ? const Border(top: BorderSide(color: AppColors.line)) : null),
       child: InkWell(
-        borderRadius: AppRadius.boxAll,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (isBest)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Chip(
-                  label: const Text('최적 가성비'),
-                  avatar: const Icon(Icons.star, size: 18),
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: cs.tertiaryContainer,
-                ),
-              ),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(candidate.name, style: t.titleMedium),
-                  Text('${candidate.brand} · ${updatedText(candidate.priceUpdatedAt, now)}', style: t.bodySmall),
-                ]),
-              ),
-              Text('${formatWon(candidate.price).replaceAll('원', '')}원/L', style: t.titleLarge),
-            ]),
-            const SizedBox(height: 10),
-            const SizedBox(height: 4),
-            Text(detourText(candidate), style: t.titleSmall),
-            if (showActions) ...[
-              const SizedBox(height: 12),
-              BigButton(
-                label: naviButtonLabel(navi, viaStation: true),
-                onPressed: onLaunch,
-              ),
-              const SizedBox(height: 8),
-              BigButton(label: '다른 내비', outlined: true, onPressed: onOtherNavi),
-            ],
-          ]),
+          padding: EdgeInsets.only(top: AppSpace.s16, bottom: showActions ? 0 : AppSpace.s16),
+          child: content,
         ),
       ),
     );
+  }
+}
+
+/// "최적 가성비" 딱지: `mark` 바탕, 글자 `ink` 800, 반경 없음(DESIGN 5.1·7.1). 별 아이콘 없음.
+/// 1위 상자에서는 상자 왼쪽 위 모서리에 붙고, 행에서는 [small]로 가격 위에 붙는다.
+class BestTag extends StatelessWidget {
+  const BestTag({super.key, this.small = false});
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: AppColors.mark,
+        padding: EdgeInsets.symmetric(horizontal: small ? AppSpace.s8 : AppSpace.s12, vertical: AppSpace.s4),
+        child: Text('최적 가성비', style: AppText.caption.copyWith(fontWeight: AppFont.heavy)),
+      );
+}
+
+/// 가격 "1,615원/L"(DESIGN 6.1). 숫자만 figure 크기, 단위는 작게. 1위 상자의 큰 숫자는
+/// 좁은 화면·큰 글자에서 줄어들 수 있다(10장).
+class PriceText extends StatelessWidget {
+  const PriceText(this.price, {super.key, this.large = false});
+  final int price;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text.rich(TextSpan(children: [
+      TextSpan(text: formatWon(price).replaceAll('원', ''), style: large ? AppText.figureXL : AppText.figureL),
+      TextSpan(text: '원/L', style: large ? AppText.body : AppText.label),
+    ]));
+    return large ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: text) : text;
+  }
+}
+
+/// 우회 문장(DESIGN 6.2). SPEC 8.1 문구 그대로, 거리만 800. 미검증은 줄 전체 `inkSub`.
+class DetourText extends StatelessWidget {
+  const DetourText(this.candidate, {super.key});
+  final Candidate candidate;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = detourText(candidate);
+    final dist = '+${formatDistance(candidate.detourM)}';
+    final i = full.indexOf(dist);
+    final style = AppText.label.copyWith(color: candidate.detourVerified ? AppColors.ink : AppColors.inkSub);
+    if (i < 0) return Text(full, style: style);
+    return Text.rich(TextSpan(style: style, children: [
+      TextSpan(text: full.substring(0, i)),
+      TextSpan(text: dist, style: const TextStyle(fontWeight: AppFont.heavy)),
+      TextSpan(text: full.substring(i + dist.length)),
+    ]));
   }
 }
