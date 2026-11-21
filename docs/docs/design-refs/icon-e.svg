@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>E 고르기 표시</title>
+  <rect width="1024" height="1024" fill="#14171A"/>
+  <polyline points="262,420 462,690 782,330" fill="none" stroke="#FFC400" stroke-width="76" stroke-linejoin="miter" stroke-miterlimit="10"/>
+</svg>

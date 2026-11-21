@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>A 우회 경로</title>
+  <rect width="1024" height="1024" fill="#14171A"/>
+  <polyline points="244,650 408,650 468,374 556,374 616,650 780,650" fill="none" stroke="#FFC400" stroke-width="76" stroke-linejoin="miter" stroke-miterlimit="10"/>
+</svg>

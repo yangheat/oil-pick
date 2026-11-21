@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>B 가격 표지판</title>
+  <rect width="1024" height="1024" fill="#14171A"/>
+  <rect x="268" y="342" width="488" height="340" rx="24" fill="#FFC400"/>
+  <rect x="354" y="408" width="28" height="104" fill="#14171A"/>
+  <rect x="354" y="512" width="28" height="104" fill="#14171A"/>
+  <rect x="422" y="408" width="104" height="28" fill="#14171A"/>
+  <rect x="422" y="408" width="28" height="104" fill="#14171A"/>
+  <rect x="422" y="498" width="104" height="28" fill="#14171A"/>
+  <rect x="422" y="512" width="28" height="104" fill="#14171A"/>
+  <rect x="422" y="588" width="104" height="28" fill="#14171A"/>
+  <rect x="498" y="512" width="28" height="104" fill="#14171A"/>
+  <rect x="566" y="408" width="104" height="28" fill="#14171A"/>
+  <rect x="642" y="408" width="28" height="104" fill="#14171A"/>
+  <rect x="642" y="512" width="28" height="104" fill="#14171A"/>
+  <rect x="566" y="588" width="104" height="28" fill="#14171A"/>
+  <rect x="566" y="408" width="28" height="104" fill="#14171A"/>
+  <rect x="566" y="498" width="104" height="28" fill="#14171A"/>
+</svg>

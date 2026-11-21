@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DESIGN 5.1 ink / paper -->
+    <color name="ic_launcher_background">#14171A</color>
+    <color name="splash_background">#FFFFFF</color>
+</resources>

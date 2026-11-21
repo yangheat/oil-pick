@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>D 갈림길</title>
+  <rect width="1024" height="1024" fill="#14171A"/>
+  <polyline points="512,740 512,540" fill="none" stroke="#FFC400" stroke-width="76"/>
+  <polyline points="512,540 372,340" fill="none" stroke="#FFC400" stroke-width="76"/>
+  <polyline points="512,540 652,340" fill="none" stroke="#FFC400" stroke-width="76"/>
+</svg>

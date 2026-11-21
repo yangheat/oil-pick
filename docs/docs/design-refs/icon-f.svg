@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>F 경로 옆 한 곳</title>
+  <rect width="1024" height="1024" fill="#14171A"/>
+  <circle cx="512" cy="410" r="118" fill="none" stroke="#FFC400" stroke-width="76"/>
+  <line x1="244" y1="660" x2="780" y2="660" fill="none" stroke="#FFC400" stroke-width="76"/>
+</svg>
