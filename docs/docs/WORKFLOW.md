@@ -36,7 +36,7 @@ Claude Code로 이 프로젝트를 진행하는 방법. 세션을 열기 전에 
 
 - **종료 검사**: Claude가 작업을 끝내려 할 때 변경된 영역의 린트와 단위 테스트가 실행된다. 실패하면 Claude가 이어서 고친다. Python이 `python` 명령으로 실행되어야 한다.
 - **알림**: Claude가 입력이나 승인을 기다리면 소리가 난다.
-- **권한**: 테스트, Docker, Flutter, 커밋은 묻지 않고 실행한다. `.env` 읽기와 `git push`는 막혀 있다.
+- **권한**: 테스트, Docker, Flutter, 커밋은 묻지 않고 실행한다. `.env` 읽기는 막혀 있다. `git push`는 막지 않지만 사용자가 요청할 때만 한다.
 - **검토**: 각 단계 끝에 검토 에이전트가 기획서와 대조한다.
 
 설정 위치: `.claude/settings.json`(권한·훅), `.claude/commands/milestone.md`(진행 절차), `.claude/agents/spec-reviewer.md`(검토), `CLAUDE.md`(Claude가 매 세션 읽는 규칙).

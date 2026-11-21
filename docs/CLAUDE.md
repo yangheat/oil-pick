@@ -16,7 +16,7 @@
 - 대화 내용에 의존하지 않는다. 다음 세션이 알아야 할 것은 PROGRESS.md나 DECISIONS.md에 적는다.
 - SPEC에 없는 기능은 만들지 않는다. SPEC이 틀렸거나 모호하면 추측하지 말고 DECISIONS.md에 적은 뒤 사용자에게 묻는다.
 - 외부 API의 필드명·파라미터는 공식 문서나 `backend/tests/fixtures/`의 실응답으로 확인한 것만 쓴다.
-- 마일스톤이 끝나면 커밋한다. `git push`는 하지 않는다.
+- 마일스톤이 끝나면 커밋한다. `git push`는 사용자가 요청할 때만 한다(저장소: github.com/yangheat/oil-pick, 브랜치 `main`).
 - `.env`는 읽지 않는다. 필요한 변수 이름은 `.env.example`에서 확인한다.
 
 ## 명령

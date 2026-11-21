@@ -22,7 +22,6 @@
     "deny": [
       "Read(./.env)",
       "Read(./backend/.env)",
-      "Bash(git push *)",
       "Bash(git reset --hard *)"
     ]
   },
