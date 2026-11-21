@@ -12,6 +12,13 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-21 관리자 화면 검토(제안, 미결정)
+
+- 대상: SPEC에 없음(새 장 후보), SPEC 2(서버 플래그), 4(쿼터), 7(`/v1/events`, `/healthz`)
+- 확인한 사실: 서버가 부르는 외부 API(카카오 길찾기·로컬, 오피넷)는 `api_quota`에 일별로 이미 기록된다(재시도 포함, 실패·차단 횟수는 없음). 내비 실행(카카오내비·TMAP·네이버지도)은 기기에서 일어나 서버가 셀 수 없고, 앱은 아직 `/v1/events`를 보내지 않는다. 무료 한도에서 차단하는 구조라 현재는 과금이 생기지 않는다.
+- 결정: 없음. 검토안은 `docs/ADMIN.md`. 키는 값 편집 대신 상태 보기만 권장. 범위·시점은 사용자가 정한다.
+- SPEC 수정 여부: 결정 후.
+
 ## 2026-11-21 경로 계산 API와 내비 실행의 구분, 네이버 Directions 검토
 
 - 대상: SPEC 3(경로 엔진), 4, 8.2
@@ -342,7 +349,7 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 
 ### 환경 메모
 - Python: `python`이 Store 스텁이라 `python --version` 실행 시 Python install manager가 3.15.2를 자동 설치했다. SPEC은 3.12를 요구해서 `py install 3.12`로 3.12.10을 추가했다. 지금 `python`은 3.15.2, `py -3.12`는 3.12.10이다. M1에서 `py -3.12 -m venv backend/.venv`로 가상환경을 만든다. 종료 검사 훅은 `backend/.venv`가 있으면 그것을, 없으면 현재 인터프리터를 쓴다.
-- git 저장소는 `C:\src\oil-pick`(프로젝트 루트 `docs`의 상위)에 생성되어 있고 커밋은 아직 없다. `docs/.gitignore`가 `.env`를 제외함을 `git check-ignore`로 확인했다. 첫 커밋 전에 `git status`로 `.env`가 빠졌는지 다시 본다.
+- git 저장소는 `C:\src\oil-pick`(프로젝트 루트 `docs`의 상위)에 생성되어 있고 커밋은 아직 없다. `docs/.gitignore`가 `.env`를 제외함을 `git check-ignore`로 확인했다. 첫 커밋 전에 `git status`로 `.env`가 빠졌는지 다시 본다. → 2026-11-21 저장소 루트로 옮김(아래 "폴더 구조 정리").
 
 ## 미해결 `[확인 필요]` 목록
 
@@ -377,3 +384,12 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - iOS: AppIcon 전 크기(알파 없는 정사각형)와 LaunchImage를 교체하고 스토리보드 이미지 크기를 144로 맞췄다. 맥에서 빌드·확인하지 못했다.
 - 결정 필요 없이 정한 것: 스플래시 도형은 DESIGN 12장 문구대로 `mark` 색이다. 흰 바탕에서 대비가 낮지만 굵은 도형이라 읽힌다(5.1 규칙 "바탕이나 굵은 선으로만"에 해당).
 - SPEC 수정 여부: 불필요.
+
+## 2026-11-21 폴더 구조 정리
+
+- 대상: SPEC 3장의 폴더 구조
+- 확인한 사실: 프로젝트 전체가 git 저장소 루트(`C:\src\oil-pick`)의 `docs/` 아래에 있었고, 문서는 `docs/docs/`에 있었다. 저장소에서 보면 SPEC 3장의 구조(`/backend`, `/app`, `/docs`, 루트의 `docker-compose.yml`·`.env.example`)보다 한 단계 깊었다. `SPEC.md`가 `docs/SPEC.md`와 `docs/docs/SPEC.md` 두 곳에 같은 내용으로 있었다. 종료 검사 훅은 `git status --porcelain`(경로가 저장소 루트 기준)의 경로가 `backend/`·`app/`로 시작하는지 보는데, 실제 경로는 `docs/backend/…`라서 변경을 감지하지 못하고 검사를 건너뛰고 있었다.
+- 결정(사용자 요청): 프로젝트 루트를 저장소 루트로 올려 SPEC 3장 구조와 맞췄다. `docs/docs/*` → `docs/*`, 나머지(`.claude`, `app`, `backend`, `CLAUDE.md`, `docker-compose.yml`, `.env.example`, `.gitignore`) → 저장소 루트. 중복 `SPEC.md`는 `docs/SPEC.md` 하나만 남겼다. 저장소 루트에 `README.md`를 추가했다. 옮긴 뒤로 종료 검사 훅이 다시 동작한다.
+- Docker: compose 프로젝트 이름이 폴더 이름(`docs`)을 따라가던 것을 `name: oilpick`으로 고정했다. 기존 볼륨 `docs_dbdata`의 데이터를 `oilpick_dbdata`로 복사했고(주유소 633곳 확인), `docs_dbdata`는 지우지 않고 남겨 두었다. 문제가 없으면 사용자가 `docker volume rm docs_dbdata`로 지운다.
+- 옮긴 뒤 할 것: Claude Code는 저장소 루트(`C:\src\oil-pick`)에서 연다(이전에는 `docs/`에서 열었다). `backend/.venv`는 `python -m …` 방식이면 그대로 쓴다. 앱은 `flutter pub get`으로 생성 파일을 새 경로로 다시 만든다.
+- SPEC 수정 여부: 불필요(SPEC 3장 구조에 맞춘 것).

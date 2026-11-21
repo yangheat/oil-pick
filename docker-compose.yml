@@ -1,3 +1,6 @@
+# 프로젝트 이름을 고정해 폴더 이름과 상관없이 컨테이너·볼륨 이름이 oilpick-*로 같게 한다.
+name: oilpick
+
 services:
   db:
     image: postgis/postgis:16-3.4
