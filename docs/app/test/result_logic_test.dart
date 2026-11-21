@@ -47,6 +47,18 @@ void main() {
     });
   });
 
+  group('직선거리', () {
+    test('위도 1도는 약 111.2km, 같은 지점은 0', () {
+      expect(straightDistanceM(const LatLng(37, 127), const LatLng(38, 127)), closeTo(111195, 5));
+      expect(straightDistanceM(const LatLng(37.5, 127), const LatLng(37.5, 127)), 0);
+    });
+
+    test('홈 거리 문구', () {
+      expect(distanceFromText(const LatLng(37.51, 127.0), cand('a')), '현위치에서 약 1.1km');
+      expect(distanceFromText(const LatLng(37.5005, 127.0), cand('a')), '현위치에서 약 56m');
+    });
+  });
+
   group('문구', () {
     test('우회 문구: 검증됨', () {
       expect(detourText(cand('a', detourM: 350, detourS: 60)), '우회 +350m · 1분');

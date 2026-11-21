@@ -115,7 +115,7 @@ class HomeScreen extends ConsumerWidget {
                     },
                   ),
                 ),
-                data: (d) => d == null ? const SizedBox.shrink() : _nearbyList(context, d, settings),
+                data: (d) => d == null ? const SizedBox.shrink() : _nearbyList(context, d, settings, loc.value?.position),
               ),
           ],
         ),
@@ -147,7 +147,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _nearbyList(BuildContext context, SearchResult d, UserSettings settings) {
+  Widget _nearbyList(BuildContext context, SearchResult d, UserSettings settings, LatLng? from) {
     final now = DateTime.now();
     final best = bestStationId(d.candidates);
     final top = d.candidates.take(nearbyLimit).toList();
@@ -165,12 +165,12 @@ class HomeScreen extends ConsumerWidget {
           candidate: c,
           topLine: i > 0,
           rank: i + 1,
-          roundTrip: true,
+          from: from,
           now: now,
           navi: settings.navi,
           isBest: c.stationId == best,
           showActions: false,
-          onTap: () => showStationSheet(context, candidate: c, destination: null),
+          onTap: () => showStationSheet(context, candidate: c, destination: null, from: from),
         ),
       SourceNotice(notice),
     ]);

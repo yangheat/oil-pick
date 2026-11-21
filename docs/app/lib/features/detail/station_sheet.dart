@@ -14,24 +14,26 @@ import '../result/candidate_card.dart' show DetourText;
 import '../result/result_logic.dart';
 
 /// 주유소 상세 바텀시트: 전 유종 가격, 주소 복사, 경유지 안내 / 주유소만 안내(SPEC 8.1).
-/// [destination]이 null이면(홈 주변 목록) 경유지 안내 버튼이 없고 우회 문장은 "왕복 약 N"이다(DESIGN 7.2·7.3).
+/// [destination]이 null이면(홈 주변 목록) 경유지 안내 버튼이 없고 우회 문장 대신 [from](현위치)에서의 직선거리를 보인다.
 Future<void> showStationSheet(
   BuildContext context, {
   required Candidate candidate,
   Place? destination,
+  LatLng? from,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => StationSheet(candidate: candidate, destination: destination),
+    builder: (_) => StationSheet(candidate: candidate, destination: destination, from: from),
   );
 }
 
 class StationSheet extends ConsumerWidget {
-  const StationSheet({super.key, required this.candidate, this.destination});
+  const StationSheet({super.key, required this.candidate, this.destination, this.from});
   final Candidate candidate;
   final Place? destination;
+  final LatLng? from;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,8 +57,8 @@ class StationSheet extends ConsumerWidget {
           if (brand != null) Text(brand, style: AppText.label.copyWith(color: AppColors.inkSub)),
           if (extras != null) Text(extras, style: AppText.label.copyWith(color: AppColors.inkSub)),
           const SizedBox(height: AppSpace.s4),
-          // 홈에서 연 시트는 목적지가 없어 "우회"가 뜻이 통하지 않는다(7.2).
-          DetourText(candidate, roundTrip: destination == null),
+          // 홈에서 연 시트는 목적지가 없어 "우회"가 뜻이 통하지 않아 현위치에서의 거리를 보인다.
+          DetourText(candidate, from: destination == null ? from : null),
           const SizedBox(height: AppSpace.s16),
           detail.when(
             loading: () => const CardSkeleton.priceRows(),

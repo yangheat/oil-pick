@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/models.dart';
 
 /// 결과 화면의 정렬·필터·문구 로직. 서버를 다시 호출하지 않고 앱에서 처리한다(SPEC 6.2 끝, 8.1).
@@ -64,9 +66,19 @@ String detourText(Candidate c) {
   return '우회 $d · ${min < 1 ? '1분 미만' : '$min분'}';
 }
 
-/// 홈 주변 목록의 우회 문구: 목적지가 없어 "우회"가 뜻이 통하지 않으므로 "왕복 약 6.5km"(DESIGN 7.2).
-/// 값은 [Candidate.detourM] 그대로다(SPEC 6.4의 직선 x 2 x 1.4, 다녀오는 거리의 추정).
-String roundTripText(Candidate c) => '왕복 약 ${formatDistance(c.detourM)}';
+/// 두 지점의 직선거리(m, 하버사인). 홈 주변 목록에서 "현위치에서" 거리를 보여 줄 때 쓴다.
+int straightDistanceM(LatLng a, LatLng b) {
+  const r = 6371000.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(b.lat - a.lat);
+  final dLng = rad(b.lng - a.lng);
+  final h = math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
+  return (2 * r * math.asin(math.sqrt(h))).round();
+}
+
+/// 홈 주변 목록의 거리 문구: 목적지가 없어 "우회"가 뜻이 통하지 않으므로 현위치에서의 직선거리 "현위치에서 약 2.3km".
+String distanceFromText(LatLng from, Candidate c) =>
+    '현위치에서 약 ${formatDistance(straightDistanceM(from, LatLng(c.lat, c.lng)))}';
 
 /// 오피넷 상표 코드(`POLL_DIV_CD`) → 한글 이름. 오피넷 공식 API 안내의 코드표만 넣는다
 /// (DECISIONS 2026-11-21 D3 상세 시트). 표에 없는 코드는 표시하지 않는다.

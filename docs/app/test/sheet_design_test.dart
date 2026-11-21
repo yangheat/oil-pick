@@ -51,6 +51,7 @@ Future<void> _pump(
   WidgetTester tester,
   Candidate c, {
   Place? destination,
+  LatLng? from,
   FakeApi? api,
   double w = 360,
   double h = 740,
@@ -78,7 +79,7 @@ Future<void> _pump(
     container: container,
     child: MaterialApp(
       theme: buildAppTheme(),
-      home: Scaffold(body: StationSheet(candidate: c, destination: destination)),
+      home: Scaffold(body: StationSheet(candidate: c, destination: destination, from: from)),
     ),
   ));
   if (settle) {
@@ -145,13 +146,14 @@ void main() {
       expect(find.text('SK에너지'), findsOneWidget);
       expect(find.text('SKE'), findsNothing);
       expect(find.textContaining('우회 +350m'), findsOneWidget);
-      expect(find.textContaining('왕복'), findsNothing);
+      expect(find.textContaining('현위치에서'), findsNothing);
       expect(find.text('세차'), findsOneWidget);
     });
 
-    testWidgets('홈에서 연 시트(목적지 없음)는 왕복 문구, "우회"는 없다', (tester) async {
-      await _pump(tester, _cand());
-      expect(find.text('왕복 약 350m'), findsOneWidget);
+    testWidgets('홈에서 연 시트(목적지 없음)는 현위치에서의 직선거리, "우회"는 없다', (tester) async {
+      // 후보 위치(37.5, 127.0)에서 북쪽으로 0.01도(약 1.1km) 떨어진 현위치.
+      await _pump(tester, _cand(), from: const LatLng(37.51, 127.0));
+      expect(find.text('현위치에서 약 1.1km'), findsOneWidget);
       expect(find.textContaining('우회'), findsNothing);
       expect(find.textContaining('경유지 안내'), findsNothing);
       expect(find.text('카카오내비로 주유소만 안내'), findsOneWidget);

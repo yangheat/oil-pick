@@ -11,6 +11,7 @@
 - 디자인(마일스톤과 따로 진행, D1~D4): **D4 완료(디자인 D1~D4 끝, 2026-11-21)**. 아이콘은 시안 A(사용자가 직접 선택), 스플래시는 paper 바탕 가운데 도형. 이미지는 `app/tool/make_brand_assets.py`로 `docs/design-refs/icon-a.svg`에서 다시 만든다. 알아둘 것: 에뮬레이터 360×740dp는 `adb shell wm size 945x1943`(끝나면 `wm size reset`), Git Bash에서 adb 경로 인자는 `MSYS_NO_PATHCONV=1`, 앱 설정을 바꿔 봤으면 `run-as`로 `shared_prefs/FlutterSharedPreferences.xml`을 백업·복원한다. 광고 제거·구매 복원(M5)과 약관·개인정보처리방침(M6)은 설정에 `SettingsLinkRow`로 새 묶음에 넣으면 된다. 사용자 확인 대기(비차단): 실기기 홈 화면 아이콘과 iOS 빌드 확인, 아이콘 원본 최종 확정(DECISIONS D4), D1~D3 스크린샷(`app/build/design-shots/`)과 4.2 질문, SPEC 8.1 홈 줄의 "순이득 TOP 5"를 "추천 TOP 5"에 맞춰 고칠지(DECISIONS D3 홈).
 - 열린 항목:
   - 상세 정보 405곳은 일일 수집으로 약 2일 안에 채워짐
+  - TMAP 연동 준비(2026-11-21 사용자 결정: 공식 방식으로 연동): 사용자 할 일 — SK open API(openapi.sk.com) 가입 후 TMAP 개발자센터에서 앱 키(appKey) 발급, Android 패키지명·iOS 번들 ID(`com.oilpick.oilpick`) 등록 여부 확인, TMAP SDK 내려받기(tmapapi.tmapmobility.com 의 Android `.jar`·iOS 프레임워크, 내려받기와 이용약관 확인은 사용자 승인 필요). 구현 방향 — TMapTapi `invokeRoute`(경유지 `rV1*`)를 플랫폼 채널로 감싼다. 공식 내비 내장형 SDK(TmapUI_FlutterSDK)는 다른 제품이라 쓰지 않는다. 키와 SDK 파일이 올 때까지는 아래 기본 동작 유지
   - TMAP 경유지: 기본은 "주유소만 안내". 경유 URL은 `--dart-define=TMAP_VIA=true` 실험 스위치(iOS 실기기에서 시험, 비공식). 공식 방식은 SDK+앱 키 인증이라 필요해질 때 결정. 카카오내비·네이버지도 실기기·기기 OS 기록(M4)
   - 확인 시점(2026-11-21 사용자 결정, 개발 단계에서는 미룸): 출시 직전(M6) — 카카오모빌리티 경유지 과금 기준 문의, 위치기반서비스사업 신고 대상 여부. 수익화 전(M5 시작 전, 광고·구매를 켜기 전) — 오피넷 수익화 협의(`price@knoc.co.kr`, 저작권정책의 사전 협의 조항이 API 응답에 적용되는지)
 

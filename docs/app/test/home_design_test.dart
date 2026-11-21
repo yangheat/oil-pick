@@ -63,7 +63,7 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('순위 숫자 1~5, "왕복 약" 문구, 홈에는 "우회"·"절약"이 없다', (tester) async {
+  testWidgets('순위 숫자 1~5, "현위치에서 약" 문구, 홈에는 "우회"·"절약"이 없다', (tester) async {
     final api = FakeApi(candidates: [
       for (var i = 0; i < 5; i++) cand('S$i', name: 'S$i주유소', price: 1600 + i, detourM: 700 + i * 100, net: 2000 - i),
     ]);
@@ -71,7 +71,7 @@ void main() {
     for (final n in ['1', '2', '3', '4', '5']) {
       expect(find.text(n), findsOneWidget, reason: '순위 $n');
     }
-    expect(find.text('왕복 약 700m'), findsOneWidget);
+    expect(find.textContaining('현위치에서 약'), findsNWidgets(5));
     expect(find.textContaining('우회'), findsNothing);
     expect(find.textContaining('절약'), findsNothing);
     // 1위는 딱지만, 상자는 없다.

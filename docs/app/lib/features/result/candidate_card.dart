@@ -26,7 +26,7 @@ class CandidateCard extends StatelessWidget {
     this.topLine = false,
     this.showActions = true,
     this.rank,
-    this.roundTrip = false,
+    this.from,
     this.onOtherNavi,
     this.onLaunch,
   });
@@ -46,8 +46,8 @@ class CandidateCard extends StatelessWidget {
   /// 홈 주변 목록의 순위 숫자(DESIGN 7.2). 왼쪽에 `figureL` `inkSub`로 둔다.
   final int? rank;
 
-  /// 우회 문장 대신 "왕복 약 6.5km"(홈 주변 목록, DESIGN 7.2).
-  final bool roundTrip;
+  /// 우회 문장 대신 "현위치에서 약 2.3km"(홈 주변 목록)를 보일 때의 현위치.
+  final LatLng? from;
   final VoidCallback? onOtherNavi;
   final VoidCallback? onLaunch;
 
@@ -59,7 +59,7 @@ class CandidateCard extends StatelessWidget {
       if (isBest && !boxed) const Padding(padding: EdgeInsets.only(bottom: AppSpace.s8), child: BestTag(small: true)),
       PriceText(c.price, large: boxed),
       const SizedBox(height: AppSpace.s4),
-      DetourText(c, roundTrip: roundTrip),
+      DetourText(c, from: from),
       SizedBox(height: boxed ? AppSpace.s16 : AppSpace.s12),
       Text(c.name, style: AppText.bodyStrong),
       Text(brandUpdatedText(c, now), style: AppText.caption.copyWith(color: AppColors.inkSub)),
@@ -163,18 +163,26 @@ class PriceText extends StatelessWidget {
 
 /// 우회 문장(DESIGN 6.2). SPEC 8.1 문구 그대로, 거리만 800. 미검증은 줄 전체 `inkSub`.
 ///
-/// [roundTrip]이면 "왕복 약 6.5km"(홈 주변 목록, DESIGN 7.2): 줄 전체 `inkSub`, 거리만 800.
+/// [from]이 있으면 "현위치에서 약 2.3km"(홈 주변 목록): 줄 전체 `inkSub`, 거리만 800.
 class DetourText extends StatelessWidget {
-  const DetourText(this.candidate, {super.key, this.roundTrip = false});
+  const DetourText(this.candidate, {super.key, this.from});
   final Candidate candidate;
-  final bool roundTrip;
+  final LatLng? from;
 
   @override
   Widget build(BuildContext context) {
-    final full = roundTrip ? roundTripText(candidate) : detourText(candidate);
-    final dist = roundTrip ? formatDistance(candidate.detourM) : '+${formatDistance(candidate.detourM)}';
+    final origin = from;
+    final String full;
+    final String dist;
+    if (origin != null) {
+      full = distanceFromText(origin, candidate);
+      dist = formatDistance(straightDistanceM(origin, LatLng(candidate.lat, candidate.lng)));
+    } else {
+      full = detourText(candidate);
+      dist = '+${formatDistance(candidate.detourM)}';
+    }
     final i = full.indexOf(dist);
-    final style = AppText.label.copyWith(color: roundTrip || !candidate.detourVerified ? AppColors.inkSub : AppColors.ink);
+    final style = AppText.label.copyWith(color: origin != null || !candidate.detourVerified ? AppColors.inkSub : AppColors.ink);
     if (i < 0) return Text(full, style: style);
     return Text.rich(TextSpan(style: style, children: [
       TextSpan(text: full.substring(0, i)),
