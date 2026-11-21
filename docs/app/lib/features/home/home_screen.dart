@@ -35,7 +35,6 @@ class HomeScreen extends ConsumerWidget {
     final nearby = ref.watch(nearbyProvider);
     final loc = ref.watch(locationProvider);
     final settings = ref.watch(settingsProvider);
-    final t = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -54,49 +53,72 @@ class HomeScreen extends ConsumerWidget {
           ref.invalidate(nearbyProvider);
           await ref.read(nearbyProvider.future).catchError((_) => null);
         },
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          InkWell(
-            onTap: () => _openSearch(context),
-            borderRadius: AppRadius.boxAll,
-            child: Container(
-              height: kButtonHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s24),
+          children: [
+            // 홈에서 가장 넓은 요소(DESIGN 7.2): paperSunk 바탕, 반경 8, 높이 56.
+            Semantics(
+              button: true,
+              label: '목적지 검색',
+              excludeSemantics: true,
+              child: Material(
+                color: AppColors.paperSunk,
                 borderRadius: AppRadius.boxAll,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _openSearch(context),
+                  child: Container(
+                    height: AppSize.button,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+                    child: Row(children: [
+                      const Icon(Icons.search, size: 20, color: AppColors.inkSub),
+                      const SizedBox(width: AppSpace.s12),
+                      Text('어디로 가세요?', style: AppText.body.copyWith(color: AppColors.inkSub)),
+                    ]),
+                  ),
+                ),
               ),
-              child: const Row(children: [Icon(Icons.search), SizedBox(width: 12), Text('어디로 가세요?')]),
             ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 4, children: [
-            _favChip(context, ref, '집', Icons.home_outlined, fav.home, SearchPurpose.home),
-            _favChip(context, ref, '회사', Icons.work_outline, fav.work, SearchPurpose.work),
-            for (final p in fav.recents)
-              ActionChip(
-                avatar: const Icon(Icons.history, size: 18),
-                label: Text(p.name, overflow: TextOverflow.ellipsis),
-                onPressed: () => _goTo(context, ref, p),
-              ),
-          ]),
-          const SizedBox(height: 24),
-          Text('주변 3km 추천 TOP $nearbyLimit', style: t.titleMedium),
-          const SizedBox(height: 12),
-          if (loc.hasValue && !loc.requireValue.ok)
-            _locationGuide(context, ref, loc.requireValue.status)
-          else
-            nearby.when(
-              loading: () => const CardSkeleton(count: 2, boxFirst: false, actions: false),
-              error: (e, _) => ErrorRetry(
-                message: e is Exception ? e.toString() : '주변 주유소를 불러오지 못했어요',
-                onRetry: () {
-                  ref.invalidate(locationProvider);
-                  ref.invalidate(nearbyProvider);
-                },
-              ),
-              data: (d) => d == null ? const SizedBox.shrink() : _nearbyList(context, d, settings),
+            const SizedBox(height: AppSpace.s12),
+            // 한 줄 가로 스크롤(칩이 최대 7개). 집·회사는 아이콘, 최근 목적지는 글자만.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                _favChip(context, ref, '집', Icons.home_outlined, fav.home, SearchPurpose.home),
+                const SizedBox(width: AppSpace.s8),
+                _favChip(context, ref, '회사', Icons.work_outline, fav.work, SearchPurpose.work),
+                for (final p in fav.recents) ...[
+                  const SizedBox(width: AppSpace.s8),
+                  ActionChip(label: Text(p.name), onPressed: () => _goTo(context, ref, p)),
+                ],
+              ]),
             ),
-        ]),
+            const SizedBox(height: AppSpace.s32),
+            Text('주변 3km 추천 TOP $nearbyLimit', style: AppText.title),
+            const SizedBox(height: AppSpace.s4),
+            if (loc.hasValue && !loc.requireValue.ok)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.s8),
+                child: _locationGuide(context, ref, loc.requireValue.status),
+              )
+            else
+              nearby.when(
+                loading: () => const CardSkeleton(count: 2, boxFirst: false, actions: false, ranked: true),
+                error: (e, _) => Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.s8),
+                  child: ErrorRetry(
+                    inList: true,
+                    message: e is Exception ? e.toString() : '주변 주유소를 불러오지 못했어요',
+                    onRetry: () {
+                      ref.invalidate(locationProvider);
+                      ref.invalidate(nearbyProvider);
+                    },
+                  ),
+                ),
+                data: (d) => d == null ? const SizedBox.shrink() : _nearbyList(context, d, settings),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -105,7 +127,7 @@ class HomeScreen extends ConsumerWidget {
     return GestureDetector(
       onLongPress: place == null ? null : () => _openSearch(context, purpose),
       child: ActionChip(
-        avatar: Icon(icon, size: 18),
+        avatar: Icon(icon, size: 20),
         label: Text(place == null ? '$label 설정' : label),
         onPressed: () => place == null ? _openSearch(context, purpose) : _goTo(context, ref, place),
       ),
@@ -131,13 +153,19 @@ class HomeScreen extends ConsumerWidget {
     final top = d.candidates.take(nearbyLimit).toList();
     final notice = d.sourceNotice.isEmpty ? defaultSourceNotice : d.sourceNotice;
     if (top.isEmpty) {
-      return const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: Text('주변 3km에 주유소가 없어요')));
+      // 8.2 형식: 왼쪽 정렬 문장.
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
+        child: Text('주변 3km에 주유소가 없어요', style: AppText.title),
+      );
     }
     return Column(children: [
       for (final (i, c) in top.indexed)
         CandidateCard(
           candidate: c,
           topLine: i > 0,
+          rank: i + 1,
+          roundTrip: true,
           now: now,
           navi: settings.navi,
           isBest: c.stationId == best,

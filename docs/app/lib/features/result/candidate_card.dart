@@ -25,6 +25,8 @@ class CandidateCard extends StatelessWidget {
     this.primaryFilled = false,
     this.topLine = false,
     this.showActions = true,
+    this.rank,
+    this.roundTrip = false,
     this.onOtherNavi,
     this.onLaunch,
   });
@@ -40,6 +42,12 @@ class CandidateCard extends StatelessWidget {
   /// 행 위에 `line` 구분선을 긋는다(목록의 두 번째 행부터).
   final bool topLine;
   final bool showActions;
+
+  /// 홈 주변 목록의 순위 숫자(DESIGN 7.2). 왼쪽에 `figureL` `inkSub`로 둔다.
+  final int? rank;
+
+  /// 우회 문장 대신 "왕복 약 6.5km"(홈 주변 목록, DESIGN 7.2).
+  final bool roundTrip;
   final VoidCallback? onOtherNavi;
   final VoidCallback? onLaunch;
 
@@ -51,7 +59,7 @@ class CandidateCard extends StatelessWidget {
       if (isBest && !boxed) const Padding(padding: EdgeInsets.only(bottom: AppSpace.s8), child: BestTag(small: true)),
       PriceText(c.price, large: boxed),
       const SizedBox(height: AppSpace.s4),
-      DetourText(c),
+      DetourText(c, roundTrip: roundTrip),
       SizedBox(height: boxed ? AppSpace.s16 : AppSpace.s12),
       Text(c.name, style: AppText.bodyStrong),
       Text('${c.brand} · ${updatedText(c.priceUpdatedAt, now)}', style: AppText.caption.copyWith(color: AppColors.inkSub)),
@@ -89,6 +97,7 @@ class CandidateCard extends StatelessWidget {
         ),
       );
     }
+    final r = rank;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(border: topLine ? const Border(top: BorderSide(color: AppColors.line)) : null),
@@ -96,12 +105,30 @@ class CandidateCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.only(top: AppSpace.s16, bottom: showActions ? 0 : AppSpace.s16),
-          child: content,
+          child: r == null
+              ? content
+              : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // 딱지가 가격 위에 붙으면 순위 숫자도 같이 내려 가격 줄에 맞춘다.
+                  Padding(
+                    padding: EdgeInsets.only(top: isBest ? _tagHeight(context) + AppSpace.s8 : 0),
+                    child: Semantics(
+                      label: '$r위',
+                      excludeSemantics: true,
+                      child: Text('$r', style: AppText.figureL.copyWith(color: AppColors.inkSub)),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s16),
+                  Expanded(child: content),
+                ]),
         ),
       ),
     );
   }
 }
+
+/// 작은 딱지([BestTag] small)의 높이: caption 한 줄 + 위아래 4.
+double _tagHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(AppText.caption.fontSize! * AppText.caption.height!) + AppSpace.s8;
 
 /// "최적 가성비" 딱지: `mark` 바탕, 글자 `ink` 800, 반경 없음(DESIGN 5.1·7.1). 별 아이콘 없음.
 /// 1위 상자에서는 상자 왼쪽 위 모서리에 붙고, 행에서는 [small]로 가격 위에 붙는다.
@@ -135,16 +162,19 @@ class PriceText extends StatelessWidget {
 }
 
 /// 우회 문장(DESIGN 6.2). SPEC 8.1 문구 그대로, 거리만 800. 미검증은 줄 전체 `inkSub`.
+///
+/// [roundTrip]이면 "왕복 약 6.5km"(홈 주변 목록, DESIGN 7.2): 줄 전체 `inkSub`, 거리만 800.
 class DetourText extends StatelessWidget {
-  const DetourText(this.candidate, {super.key});
+  const DetourText(this.candidate, {super.key, this.roundTrip = false});
   final Candidate candidate;
+  final bool roundTrip;
 
   @override
   Widget build(BuildContext context) {
-    final full = detourText(candidate);
-    final dist = '+${formatDistance(candidate.detourM)}';
+    final full = roundTrip ? roundTripText(candidate) : detourText(candidate);
+    final dist = roundTrip ? formatDistance(candidate.detourM) : '+${formatDistance(candidate.detourM)}';
     final i = full.indexOf(dist);
-    final style = AppText.label.copyWith(color: candidate.detourVerified ? AppColors.ink : AppColors.inkSub);
+    final style = AppText.label.copyWith(color: roundTrip || !candidate.detourVerified ? AppColors.inkSub : AppColors.ink);
     if (i < 0) return Text(full, style: style);
     return Text.rich(TextSpan(style: style, children: [
       TextSpan(text: full.substring(0, i)),

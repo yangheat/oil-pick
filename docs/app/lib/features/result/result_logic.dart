@@ -64,6 +64,10 @@ String detourText(Candidate c) {
   return '우회 $d · ${min < 1 ? '1분 미만' : '$min분'}';
 }
 
+/// 홈 주변 목록의 우회 문구: 목적지가 없어 "우회"가 뜻이 통하지 않으므로 "왕복 약 6.5km"(DESIGN 7.2).
+/// 값은 [Candidate.detourM] 그대로다(SPEC 6.4의 직선 x 2 x 1.4, 다녀오는 거리의 추정).
+String roundTripText(Candidate c) => '왕복 약 ${formatDistance(c.detourM)}';
+
 /// 가격 갱신 시각의 상대 표기.
 String updatedText(DateTime updatedAt, DateTime now) {
   final diff = now.difference(updatedAt);

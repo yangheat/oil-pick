@@ -52,15 +52,20 @@ class SourceNotice extends StatelessWidget {
 
 /// 오류·빈 결과·권한 안내의 공통 형식(DESIGN 8.2): 아이콘 없이 왼쪽 정렬, 문장 다음에 버튼.
 class ErrorRetry extends StatelessWidget {
-  const ErrorRetry({super.key, required this.message, required this.onRetry});
+  const ErrorRetry({super.key, required this.message, required this.onRetry, this.inList = false});
   final String message;
   final VoidCallback onRetry;
+
+  /// 이미 좌우 여백이 있는 목록 안에서 쓴다: 위 여백 없이, 좌우 여백도 더하지 않는다.
+  final bool inList;
 
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topLeft,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.s48, AppSpace.gutter, AppSpace.s24),
+          padding: inList
+              ? const EdgeInsets.only(bottom: AppSpace.s24)
+              : const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.s48, AppSpace.gutter, AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(message, style: AppText.title),
             const SizedBox(height: AppSpace.s24),
@@ -75,7 +80,7 @@ class ErrorRetry extends StatelessWidget {
 /// 주유소명·브랜드 → 버튼)로 그린다. 반짝이는 효과 없이 투명도만 1.2초 주기로 오르내리고,
 /// 모션 줄이기 설정이면 멈춘다.
 class CardSkeleton extends StatefulWidget {
-  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true});
+  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true, this.ranked = false});
   final int count;
 
   /// 첫 항목을 1위 상자 모양으로 그린다.
@@ -83,6 +88,9 @@ class CardSkeleton extends StatefulWidget {
 
   /// 내비 버튼 자리를 그린다(홈 주변 목록은 버튼이 없다).
   final bool actions;
+
+  /// 왼쪽에 순위 숫자 자리를 그린다(홈 주변 목록).
+  final bool ranked;
 
   @override
   State<CardSkeleton> createState() => _CardSkeletonState();
@@ -159,7 +167,13 @@ class _CardSkeletonState extends State<CardSkeleton> with SingleTickerProviderSt
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
-        child: _content(false),
+        child: widget.ranked
+            ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _bar(16, 28),
+                const SizedBox(width: AppSpace.s16),
+                Expanded(child: _content(false)),
+              ])
+            : _content(false),
       ),
     );
   }
