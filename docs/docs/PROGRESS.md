@@ -11,7 +11,8 @@
 - 디자인(마일스톤과 따로 진행, D1~D4): **D4 완료(디자인 D1~D4 끝, 2026-11-21)**. 아이콘은 시안 A(사용자가 직접 선택), 스플래시는 paper 바탕 가운데 도형. 이미지는 `app/tool/make_brand_assets.py`로 `docs/design-refs/icon-a.svg`에서 다시 만든다. 알아둘 것: 에뮬레이터 360×740dp는 `adb shell wm size 945x1943`(끝나면 `wm size reset`), Git Bash에서 adb 경로 인자는 `MSYS_NO_PATHCONV=1`, 앱 설정을 바꿔 봤으면 `run-as`로 `shared_prefs/FlutterSharedPreferences.xml`을 백업·복원한다. 광고 제거·구매 복원(M5)과 약관·개인정보처리방침(M6)은 설정에 `SettingsLinkRow`로 새 묶음에 넣으면 된다. 사용자 확인 대기(비차단): 실기기 홈 화면 아이콘과 iOS 빌드 확인, 아이콘 원본 최종 확정(DECISIONS D4), D1~D3 스크린샷(`app/build/design-shots/`)과 4.2 질문, SPEC 8.1 홈 줄의 "순이득 TOP 5"를 "추천 TOP 5"에 맞춰 고칠지(DECISIONS D3 홈).
 - 열린 항목:
   - 상세 정보 405곳은 일일 수집으로 약 2일 안에 채워짐
-  - TMAP 경유지, 카카오 경유 과금 문의(사용자), 카카오내비 실기기·기기 OS 기록(M4)
+  - TMAP 경유지: 공식 SDK 키로 URL을 만들어 넣었고 iOS 실기기 확인 전(실패하면 `Navi.tmap` supportsVia=false로 되돌림). 카카오내비·네이버지도 실기기·기기 OS 기록(M4)
+  - 출시 직전(M6)에 할 일: 카카오모빌리티 경유지 과금 기준 문의, 위치기반서비스사업 신고 대상 여부 확인(2026-11-21 사용자 결정으로 개발 단계에서는 미룸), 오피넷 수익화 협의(광고·구매를 켜기 전까지 필요)
 
 ## 마일스톤
 

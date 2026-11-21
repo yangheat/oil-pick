@@ -34,14 +34,15 @@ String fuelLabel(String api) => switch (api) {
 
 enum Navi {
   kakao('kakao', '카카오내비', true),
-  tmap('tmap', 'TMAP', false),
+  tmap('tmap', 'TMAP', true),
   naver('naver', '네이버지도', true);
 
   const Navi(this.id, this.label, this.supportsVia);
   final String id;
   final String label;
 
-  /// 경유지 전달 가능 여부. TMAP은 방법이 없어 "주유소만 안내"로 동작한다(SPEC 8.2, DECISIONS 2026-11-19).
+  /// 경유지 전달 가능 여부. TMAP은 공식 SDK 키로 전달하며 실기기 확인 전이다. 안 열리면 false로 되돌리면
+  /// "주유소만 안내"로 동작한다(SPEC 8.2, DECISIONS 2026-11-21).
   final bool supportsVia;
 
   /// "~로" 조사가 붙은 이름(TMAP은 받침 발음이라 "으로").

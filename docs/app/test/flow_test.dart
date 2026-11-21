@@ -259,7 +259,7 @@ void main() {
     expect(find.text('유가정보 출처: 한국석유공사 오피넷'), findsOneWidget);
   });
 
-  testWidgets('TMAP은 "주유소만 안내" 버튼으로 바뀌고 경유지 버튼이 없다', (tester) async {
+  testWidgets('TMAP도 경유지 안내 버튼을 보인다', (tester) async {
     await pumpApp(tester, api: FakeApi(), prefsValues: {
       ...onboarded,
       'navi': 'tmap',
@@ -267,8 +267,7 @@ void main() {
     });
     await tester.tap(find.text('강남역'));
     await tester.pumpAndSettle();
-    expect(find.text('TMAP으로 주유소만 안내'), findsWidgets);
-    expect(find.textContaining('경유지 안내'), findsNothing);
+    expect(find.text('TMAP으로 경유지 안내'), findsWidgets);
   });
 
   testWidgets('주요 버튼 높이는 56dp 이상', (tester) async {
@@ -315,8 +314,8 @@ void main() {
       await tester.tap(find.text('다른 내비').first);
       await tester.pumpAndSettle();
       expect(find.text('카카오내비로 경유지 안내'), findsWidgets); // 카드 버튼(시트 목록에는 없음)
-      expect(find.text('TMAP으로 주유소만 안내'), findsOneWidget);
-      await tester.tap(find.text('TMAP으로 주유소만 안내'));
+      expect(find.text('TMAP으로 경유지 안내'), findsOneWidget);
+      await tester.tap(find.text('TMAP으로 경유지 안내'));
       await tester.pumpAndSettle();
       expect(navi.calls.single, (navi: Navi.tmap, station: 'A주유소', destination: '강남역', via: true));
     });
@@ -364,7 +363,7 @@ void main() {
       await tester.tap(find.text('다른 내비로 열기'));
       await tester.pumpAndSettle();
       expect(navi.stores, isEmpty);
-      expect(find.text('TMAP으로 주유소만 안내'), findsOneWidget);
+      expect(find.text('TMAP으로 경유지 안내'), findsOneWidget);
       expect(find.text('네이버지도로 경유지 안내'), findsOneWidget);
     });
 
@@ -414,7 +413,7 @@ void main() {
       await pumpApp(tester, api: FakeApi(), prefsValues: {...recents, 'navi': 'tmap'}, navi: navi);
       await tester.tap(find.text('강남역'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('TMAP으로 주유소만 안내').first);
+      await tester.tap(find.text('TMAP으로 경유지 안내').first);
       await tester.pumpAndSettle();
       expect(find.text('TMAP이 설치되어 있지 않아요'), findsOneWidget);
     });

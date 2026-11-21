@@ -75,10 +75,10 @@ void main() {
       expect(formatDistance(1000), '1.0km');
     });
 
-    test('내비 버튼 문구: TMAP은 경유지를 못 넘겨 주유소만 안내', () {
+    test('내비 버튼 문구: 경유지 안내와 주유소만 안내', () {
       expect(naviButtonLabel(Navi.kakao, viaStation: true), '카카오내비로 경유지 안내');
       expect(naviButtonLabel(Navi.naver, viaStation: true), '네이버지도로 경유지 안내');
-      expect(naviButtonLabel(Navi.tmap, viaStation: true), 'TMAP으로 주유소만 안내');
+      expect(naviButtonLabel(Navi.tmap, viaStation: true), 'TMAP으로 경유지 안내');
       expect(naviButtonLabel(Navi.kakao, viaStation: false), '카카오내비로 주유소만 안내');
     });
 

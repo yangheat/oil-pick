@@ -54,7 +54,7 @@ docker-compose.yml, .env.example
 | 카카오모빌리티 길찾기 | 기본 경로, 경유 경로 | 10,000건/일 | 9,000 | 응답 저장·캐싱 금지 |
 | 카카오 로컬 | 목적지 검색 | 100,000회/일 | 90,000 | 응답 저장 금지 |
 | 카카오내비 | 경유지 안내 실행 | - | - | URL 스킴 없음, SDK 필수 |
-| TMAP | 경유지 안내 실행 | `[확인 필요]` | - | 공식 문서 없음. 목적지만 실기기 확인(M0), 경유지 방법 미확인 |
+| TMAP | 경유지 안내 실행 | `[확인 필요]` | - | 공식 앱 연동 SDK(tmapapi.tmapmobility.com)에 경유지 키(`rV1Name/rV1X/rV1Y`)가 있다. URL 전달은 iOS 실기기 확인 전. 목적지만(`goalx/goaly`)은 실기기 확인(M0) |
 | 네이버지도 | 경유지 안내 실행 | - | - | `nmap://route/car`의 `v1lat/v1lng/v1name`(최대 5개), `appname` 필수. 실기기 확인(M0) |
 
 - 외부 호출은 `adapters/`의 인터페이스 구현으로만 한다: `PriceSource`, `RouteProvider`, `PlaceSearchProvider`.
@@ -211,7 +211,7 @@ abstract class NaviLauncher {
 ```
 
 - 카카오내비: `kakao_flutter_sdk_navi`의 navigate + viaList, WGS84 좌표 옵션.
-- TMAP, 네이버지도: 공식 규격으로 구현한다. 경유지 전달이 불가능하면 해당 내비는 "주유소만 안내"로 동작시키고 버튼 문구를 바꾼다. 네이버지도는 경유지 전달이 확인됐고(M0), TMAP은 경유지 방법이 없어 "주유소만 안내"로 동작시킨다.
+- TMAP, 네이버지도: 공식 규격으로 구현한다. 경유지 전달이 불가능하면 해당 내비는 \"주유소만 안내\"로 동작시키고 버튼 문구를 바꾼다. 네이버지도는 경유지 전달이 확인됐다(M0). TMAP은 공식 SDK의 경유지 키를 URL로 넘기며 실기기 확인 전이다. 안 열리면 `Navi.tmap.supportsVia`를 false로 되돌려 \"주유소만 안내\"로 동작시킨다(DECISIONS 2026-11-21).
 - 미설치 시 먼저 알리고, 사용자가 고르면 스토어로 이동. iOS `LSApplicationQueriesSchemes`, Android `<queries>` 선언.
 
 ### 8.3 광고 (`lib/ads/`)

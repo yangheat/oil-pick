@@ -42,7 +42,7 @@ class StationSheet extends ConsumerWidget {
 
     final viaLabel = naviButtonLabel(navi, viaStation: true);
     final onlyLabel = naviButtonLabel(navi, viaStation: false);
-    // TMAP은 경유지를 못 넘겨 두 버튼이 같아지므로 하나만 둔다.
+    // 경유지를 못 넘기는 내비는 두 버튼이 같아지므로 하나만 둔다.
     final showVia = destination != null && navi.supportsVia;
     final brand = brandName(candidate.brand);
     final extras = extrasText(candidate);

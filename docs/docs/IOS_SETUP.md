@@ -61,7 +61,7 @@ flutter run -d <기기 ID> --dart-define-from-file=dart_defines.json --dart-defi
 | 2 | 카카오내비: 상세 시트 `주유소만 안내` | 주유소가 목적지 |
 | 3 | 네이버지도 설치됨: `네이버지도로 경유지 안내` | 앱이 열리고 경유지가 표시됨 |
 | 4 | 네이버지도: `주유소만 안내` | 주유소가 목적지 |
-| 5 | **TMAP 설치됨: `TMAP으로 주유소만 안내`** | 앱이 열리고 주유소가 목적지. 안 열리면 iOS용 URL 규격이 다른 것(커뮤니티 글에는 `rGoName/rGoX/rGoY`, 비공식). `lib/navi/tmap_navi.dart`를 플랫폼별로 나누는 수정이 필요하니 사용자에게 먼저 알린다 |
+| 5 | **TMAP 설치됨: `TMAP으로 경유지 안내`** | 앱이 열리고 [현위치 → 주유소 → 목적지]. 이 확인이 TMAP 경유지(`rGoName/rGoX/rGoY`, `rV1Name/rV1X/rV1Y`) 검증이다. 목적지만 열리거나 안 열리면 결과(앱에 표시된 화면과 `flutter run` 로그)를 사용자에게 알리고, 사용자가 정하면 `lib/core/models.dart`의 `Navi.tmap`을 `supportsVia=false`로 되돌린다("주유소만 안내"로 동작). 경유지 없는 `주유소만 안내`는 `goalx/goaly`로 별도 확인 |
 | 6 | `다른 내비` 시트에서 나머지 두 내비 실행 | 각각 위 결과와 같음 |
 | 7 | 내비 앱 삭제 후 같은 버튼 | App Store로 이동(카카오내비는 설치 안내 웹페이지) |
 

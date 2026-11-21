@@ -86,6 +86,21 @@ void main() {
       expect(u.queryParameters.keys.any((k) => k.startsWith('v1')), isFalse);
     });
 
+    test('TMAP 경유: 공식 SDK 키 rGo*/rV1*, 출발지 생략', () {
+      final u = tmapRouteUri(destination: dest, via: station);
+      expect(u.scheme, 'tmap');
+      expect(u.host, 'route');
+      expect(u.queryParameters, {
+        'rGoName': '수원시청',
+        'rGoX': '127.0286',
+        'rGoY': '37.2636',
+        'rV1Name': 'A 주유소',
+        'rV1X': '127.03',
+        'rV1Y': '37.41',
+      });
+      expect(u.queryParameters.keys.any((k) => k.startsWith('rSt')), isFalse);
+    });
+
     test('TMAP: goalx=경도, goaly=위도, goalname', () {
       final u = tmapGoalUri(station);
       expect(u.scheme, 'tmap');
@@ -116,9 +131,13 @@ void main() {
       expect(await TmapNaviLauncher(opener: o).isInstalled(), isFalse);
     });
 
-    test('TMAP은 경유지를 받으면 거부한다', () async {
-      final l = TmapNaviLauncher(opener: FakeOpener());
-      expect(() => l.launch(destination: dest, via: station), throwsArgumentError);
+    test('TMAP: 경유지가 있으면 경유 URL, 없으면 목적지 URL로 연다', () async {
+      final o = FakeOpener(installedSchemes: {'tmap'});
+      final l = TmapNaviLauncher(opener: o);
+      await l.launch(destination: dest, via: station);
+      await l.launch(destination: station);
+      expect(o.opened[0].queryParameters.containsKey('rV1X'), isTrue);
+      expect(o.opened[1].queryParameters.keys, containsAll(['goalx', 'goaly', 'goalname']));
     });
 
     test('스토어 주소는 플랫폼별', () {
@@ -168,12 +187,12 @@ void main() {
       expect(l.launches.single.$2, isNull);
     });
 
-    test('TMAP은 경유지 안내를 요청해도 주유소만 안내한다', () async {
+    test('TMAP도 경유지 안내를 요청하면 목적지 경유로 연다', () async {
       final l = FakeLauncher();
       final s = service({Navi.tmap: l}, FakeOpener());
       await s.launch(Navi.tmap, station: c, destination: dest, viaStation: true);
-      expect(l.launches.single.$1.name, 'A 주유소');
-      expect(l.launches.single.$2, isNull);
+      expect(l.launches.single.$1.name, '수원시청');
+      expect(l.launches.single.$2!.name, 'A 주유소');
     });
 
     test('목적지가 없으면(주변 모드) 경유지 안내를 요청해도 주유소만 안내한다', () async {
