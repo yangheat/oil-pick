@@ -52,9 +52,11 @@ class SourceNotice extends StatelessWidget {
 
 /// 오류·빈 결과·권한 안내의 공통 형식(DESIGN 8.2): 아이콘 없이 왼쪽 정렬, 문장 다음에 버튼.
 class ErrorRetry extends StatelessWidget {
-  const ErrorRetry({super.key, required this.message, required this.onRetry, this.inList = false});
+  const ErrorRetry({super.key, required this.message, this.onRetry, this.inList = false});
   final String message;
-  final VoidCallback onRetry;
+
+  /// null이면 버튼 없이 문장만 보인다(검색 결과 없음 같은 안내, DESIGN 8.2).
+  final VoidCallback? onRetry;
 
   /// 이미 좌우 여백이 있는 목록 안에서 쓴다: 위 여백 없이, 좌우 여백도 더하지 않는다.
   final bool inList;
@@ -68,8 +70,10 @@ class ErrorRetry extends StatelessWidget {
               : const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.s48, AppSpace.gutter, AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(message, style: AppText.title),
-            const SizedBox(height: AppSpace.s24),
-            BigButton(label: '다시 시도', onPressed: onRetry),
+            if (onRetry != null) ...[
+              const SizedBox(height: AppSpace.s24),
+              BigButton(label: '다시 시도', onPressed: onRetry),
+            ],
           ]),
         ),
       );
@@ -80,7 +84,17 @@ class ErrorRetry extends StatelessWidget {
 /// 주유소명·브랜드 → 버튼)로 그린다. 반짝이는 효과 없이 투명도만 1.2초 주기로 오르내리고,
 /// 모션 줄이기 설정이면 멈춘다.
 class CardSkeleton extends StatefulWidget {
-  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true, this.ranked = false, this.priceRows = false});
+  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true, this.ranked = false, this.priceRows = false, this.placeRows = false});
+
+  /// 검색 결과 행 모양(DESIGN 7.5): 장소명 한 줄, 주소 한 줄.
+  const CardSkeleton.placeRows({super.key, this.count = 5})
+      : boxFirst = false,
+        actions = false,
+        ranked = false,
+        priceRows = false,
+        placeRows = true;
+
+  final bool placeRows;
 
   /// 상세 시트의 유종별 가격 행 모양(DESIGN 7.3): 왼쪽에 유종·갱신 시각, 오른쪽에 가격.
   const CardSkeleton.priceRows({super.key})
@@ -88,6 +102,7 @@ class CardSkeleton extends StatefulWidget {
         boxFirst = false,
         actions = false,
         ranked = false,
+        placeRows = false,
         priceRows = true;
 
   final int count;
@@ -165,7 +180,19 @@ class _CardSkeletonState extends State<CardSkeleton> with SingleTickerProviderSt
         ]),
       );
 
+  Widget _placeRow(int i) => Container(
+        constraints: const BoxConstraints(minHeight: AppSize.button),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+        decoration: BoxDecoration(border: i > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _bar(i.isEven ? 120 : 160, 20),
+          const SizedBox(height: AppSpace.s4),
+          _bar(i.isEven ? 220 : 190, 14),
+        ]),
+      );
+
   Widget _item(int i) {
+    if (widget.placeRows) return _placeRow(i);
     if (widget.priceRows) return _priceRow(i);
     final boxed = widget.boxFirst && i == 0;
     if (boxed) {

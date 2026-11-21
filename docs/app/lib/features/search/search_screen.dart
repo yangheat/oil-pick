@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/tokens.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../core/widgets.dart';
 import '../result/result_screen.dart';
 
 enum SearchPurpose { destination, home, work }
@@ -25,6 +27,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   int _seq = 0;
   bool _loading = false;
   String? _error;
+  String _query = '';
   List<Place>? _results;
 
   @override
@@ -52,6 +55,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _search(String q) async {
     final seq = ++_seq;
+    _query = q;
     setState(() {
       _loading = true;
       _error = null;
@@ -68,6 +72,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       if (!mounted || seq != _seq) return;
       setState(() {
         _error = e is Exception ? e.toString() : '검색에 실패했어요';
+        _results = null;
         _loading = false;
       });
     }
@@ -114,23 +119,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_title)),
       body: Column(children: [
+        // 홈 검색창과 같은 모양(DESIGN 7.5): paperSunk 바탕, 반경 8, 높이 56. 테두리 없음.
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: TextField(
-            controller: _controller,
-            autofocus: true,
-            maxLength: 100,
-            textInputAction: TextInputAction.search,
-            onChanged: _onChanged,
-            onSubmitted: (v) {
-              _timer?.cancel();
-              if (v.trim().isNotEmpty) _search(v.trim());
-            },
-            decoration: const InputDecoration(
-              counterText: '',
-              hintText: '장소·주소를 검색하세요',
-              prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
+          padding: const EdgeInsets.fromLTRB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s8),
+          child: SizedBox(
+            height: AppSize.button,
+            child: TextField(
+              controller: _controller,
+              autofocus: true,
+              maxLength: 100,
+              style: AppText.body,
+              textInputAction: TextInputAction.search,
+              onChanged: _onChanged,
+              onSubmitted: (v) {
+                _timer?.cancel();
+                if (v.trim().isNotEmpty) _search(v.trim());
+              },
+              // 홈 검색창과 같은 모양: 포커스 때도 테두리를 두지 않는다(커서와 키보드가 포커스를 알려 준다).
+              decoration: const InputDecoration(
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.boxAll, borderSide: BorderSide.none),
+                counterText: '',
+                hintText: '장소·주소를 검색하세요',
+                prefixIcon: Icon(Icons.search, size: 20, color: AppColors.inkSub),
+              ),
             ),
           ),
         ),
@@ -140,34 +151,64 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _body(Favorites fav) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) {
-      return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)));
-    }
     final results = _results;
-    if (results != null) {
-      if (results.isEmpty) return const Center(child: Text('검색 결과가 없어요'));
-      return ListView(children: [for (final p in results) _tile(p)]);
+    // 이미 결과가 보이는 상태에서 더 입력하면 이전 결과를 둔 채 바꾼다(글자마다 깜빡이지 않게).
+    if (_loading && results == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+        child: CardSkeleton.placeRows(),
+      );
     }
-    // 입력 전: 즐겨찾기와 최근
+    if (_error != null) {
+      return ErrorRetry(message: _error!, onRetry: () => _search(_query));
+    }
+    if (results != null) {
+      if (results.isEmpty) return const ErrorRetry(message: '검색 결과가 없어요');
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s24),
+        children: [for (var i = 0; i < results.length; i++) _tile(results[i], first: i == 0)],
+      );
+    }
+    // 입력 전: 즐겨찾기와 최근. 종류를 구분하는 집·회사·최근만 아이콘을 둔다.
     final items = <Widget>[];
     if (widget.purpose == SearchPurpose.destination) {
-      if (fav.home != null) items.add(_tile(fav.home!, icon: Icons.home_outlined, title: '집'));
-      if (fav.work != null) items.add(_tile(fav.work!, icon: Icons.work_outline, title: '회사'));
+      if (fav.home != null) items.add(_tile(fav.home!, icon: Icons.home_outlined, title: '집', first: items.isEmpty));
+      if (fav.work != null) items.add(_tile(fav.work!, icon: Icons.work_outline, title: '회사', first: items.isEmpty));
     }
     if (fav.recents.isNotEmpty) {
-      items.add(const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 4), child: Text('최근 목적지')));
-      items.addAll([for (final p in fav.recents) _tile(p, icon: Icons.history)]);
+      items.add(Padding(
+        padding: EdgeInsets.only(top: items.isEmpty ? AppSpace.s12 : AppSpace.s24, bottom: AppSpace.s4),
+        child: Text('최근 목적지', style: AppText.label.copyWith(color: AppColors.inkSub)),
+      ));
+      items.addAll([for (var i = 0; i < fav.recents.length; i++) _tile(fav.recents[i], icon: Icons.history, first: i == 0)]);
     }
-    if (items.isEmpty) return const Center(child: Text('가고 싶은 곳을 검색해 보세요'));
-    return ListView(children: items);
+    if (items.isEmpty) return const ErrorRetry(message: '가고 싶은 곳을 검색해 보세요');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s24),
+      children: items,
+    );
   }
 
-  Widget _tile(Place p, {IconData icon = Icons.place_outlined, String? title}) => ListTile(
-        minTileHeight: 56,
-        leading: Icon(icon),
-        title: Text(title ?? p.name),
-        subtitle: Text(title != null ? p.name : p.address),
+  /// 한 행: 이름 800, 주소 `inkSub`, 행 사이 `line` 선(DESIGN 7.5). 최소 높이 56.
+  Widget _tile(Place p, {IconData? icon, String? title, bool first = false}) => InkWell(
         onTap: () => _pick(p),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppSize.button),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+          decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppColors.line))),
+          child: Row(children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: AppColors.inkSub),
+              const SizedBox(width: AppSpace.s16),
+            ],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title ?? p.name, style: AppText.bodyStrong),
+                if ((title != null ? p.name : p.address).isNotEmpty)
+                  Text(title != null ? p.name : p.address, style: AppText.label.copyWith(color: AppColors.inkSub)),
+              ]),
+            ),
+          ]),
+        ),
       );
 }
