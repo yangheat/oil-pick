@@ -183,19 +183,26 @@ void main() {
       expect(l.launches.single.$2, isNull);
     });
 
-    test('미설치면 스토어를 열고 내비는 실행하지 않는다', () async {
+    test('미설치면 스토어를 열지 않고 notInstalled를 돌려준다(먼저 묻는다, DESIGN 7.7)', () async {
       final l = FakeLauncher(installed: false, store: Uri.parse('market://details?id=abc'));
       final o = FakeOpener();
       final r = await service({Navi.naver: l}, o).launch(Navi.naver, station: c, destination: dest, viaStation: true);
-      expect(r, NaviOutcome.storeOpened);
-      expect(o.opened.single.toString(), 'market://details?id=abc');
+      expect(r, NaviOutcome.notInstalled);
+      expect(o.opened, isEmpty);
       expect(l.launches, isEmpty);
     });
 
-    test('미설치이고 스토어도 못 열면 실패', () async {
+    test('사용자가 고른 뒤 openStore가 스토어를 연다', () async {
+      final l = FakeLauncher(installed: false, store: Uri.parse('market://details?id=abc'));
+      final o = FakeOpener();
+      final r = await service({Navi.naver: l}, o).openStore(Navi.naver);
+      expect(r, NaviOutcome.storeOpened);
+      expect(o.opened.single.toString(), 'market://details?id=abc');
+    });
+
+    test('스토어를 못 열면 실패', () async {
       final l = FakeLauncher(installed: false);
-      final r = await service({Navi.naver: l}, FakeOpener(openResult: false))
-          .launch(Navi.naver, station: c, destination: dest, viaStation: true);
+      final r = await service({Navi.naver: l}, FakeOpener(openResult: false)).openStore(Navi.naver);
       expect(r, NaviOutcome.failed);
     });
 
@@ -207,6 +214,7 @@ void main() {
 
     test('결과 문구', () {
       expect(naviOutcomeMessage(Navi.tmap, NaviOutcome.launched), '');
+      expect(naviOutcomeMessage(Navi.tmap, NaviOutcome.notInstalled), '');
       expect(naviOutcomeMessage(Navi.tmap, NaviOutcome.storeOpened), 'TMAP 앱이 설치되어 있지 않아 스토어를 열었어요');
       expect(naviOutcomeMessage(Navi.naver, NaviOutcome.failed), '네이버지도 앱을 열지 못했어요');
     });

@@ -68,6 +68,37 @@ String detourText(Candidate c) {
 /// 값은 [Candidate.detourM] 그대로다(SPEC 6.4의 직선 x 2 x 1.4, 다녀오는 거리의 추정).
 String roundTripText(Candidate c) => '왕복 약 ${formatDistance(c.detourM)}';
 
+/// 오피넷 상표 코드(`POLL_DIV_CD`) → 한글 이름. 오피넷 공식 API 안내의 코드표만 넣는다
+/// (DECISIONS 2026-11-21 D3 상세 시트). 표에 없는 코드는 표시하지 않는다.
+const _brandNames = {
+  'SKE': 'SK에너지',
+  'GSC': 'GS칼텍스',
+  'HDO': '현대오일뱅크',
+  'SOL': 'S-OIL',
+  'RTE': '자영알뜰',
+  'RTX': '고속도로알뜰',
+  'NHO': '농협알뜰',
+  'ETC': '자가상표',
+  'E1G': 'E1',
+  'SKG': 'SK가스',
+};
+
+/// 상표 코드의 한글 이름. 표에 없거나 비어 있으면 null(화면에 쓰지 않는다, DESIGN 7.3).
+String? brandName(String code) => _brandNames[code];
+
+/// "SK에너지 · 3시간 전 갱신"처럼 브랜드 이름(있을 때만)과 갱신 시각을 잇는다.
+String brandUpdatedText(Candidate c, DateTime now) {
+  final b = brandName(c.brand);
+  final u = updatedText(c.priceUpdatedAt, now);
+  return b == null ? u : '$b · $u';
+}
+
+/// 상세 시트의 부가 정보: 세차·품질인증이 true인 것만 "세차 · 품질인증". 없으면 null(DESIGN 7.3).
+String? extrasText(Candidate c) {
+  final parts = [if (c.hasCarwash == true) '세차', if (c.isKpetro == true) '품질인증'];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
 /// 가격 갱신 시각의 상대 표기.
 String updatedText(DateTime updatedAt, DateTime now) {
   final diff = now.difference(updatedAt);

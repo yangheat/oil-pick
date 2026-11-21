@@ -12,6 +12,20 @@ SPEC과 다르게 정한 것과 `[확인 필요]` 항목의 검증 결과를 적
 - SPEC 수정 여부:
 ```
 
+## 2026-11-21 디자인 D3(상세 시트) 구현 결정
+
+- 대상: DESIGN.md 7.3(상세 시트), 7.7(내비 미설치 안내), 11.2 예외, 13장 D3
+- 확인한 사실(브랜드 코드표, `[확인 필요]` 해소): 오피넷 공식 무료 API 안내의 반환값 표 `POLL_DIV_CD`(응답 XML 예시의 태그는 `POLL_DIV_CO`로 표와 불일치하나 앱은 서버가 준 `brand` 문자열만 쓴다). 출처 두 곳, 같은 표: https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=3 (aroundAll.do), https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1 (detailById.do). 표: `SKE` SK에너지, `GSC` GS칼텍스, `HDO` 현대오일뱅크, `SOL` S-OIL, `RTE` 자영알뜰, `RTX` 고속도로알뜰, `NHO` 농협알뜰, `ETC` 자가상표, `E1G` E1, `SKG` SK가스. fixture에서 본 코드는 `GSC, HDO, SKE, SOL`(모두 표에 있음).
+- 결정:
+  - `brandName(code)`(result_logic, 11.2 예외)가 위 10개만 한글 이름으로 바꾸고, 표에 없는 코드·빈 값은 null이라 표시하지 않는다(뒤의 " · "도 같이 뺀다). 홈·결과 목록·상세 시트 모두 적용.
+  - 내비 미설치: `NaviService.launch`는 미설치면 스토어를 열지 않고 `NaviOutcome.notInstalled`를 돌려준다. 스토어는 `NaviService.openStore`가 연다. `runNavi`가 `notInstalled`일 때 7.7의 안내 시트("{내비}가 설치되어 있지 않아요" / `스토어에서 설치` / `다른 내비로 열기`)를 먼저 띄우고, 사용자가 고르면 스토어를 연다(열지 못하면 "앱을 열지 못했어요"). 결과·상세 시트·홈 어디서든 `runNavi`를 거치므로 한 곳에서 처리된다. 실행을 기다리는 동안 다른 내비 버튼이 다시 눌려도 무시한다(`runNavi` 진행 중 표시).
+  - 상세 시트를 홈에서 열면(`destination == null`) 우회 문장 대신 "왕복 약 N"(7.2).
+  - 주소 복사 알림: 시트가 스낵바를 가려(에뮬레이터에서 확인) 줄 오른쪽 아이콘 자리에 "복사했어요"를 2초간 글자로 보인다. DESIGN 7.3에 반영. 시트의 오류 문장은 `e.toString()` 대신 고정 문장 "상세 정보를 불러오지 못했어요"(DESIGN 9).
+  - 시안과 다른 곳: 시안의 우회 문장은 "원래 경로 대비 +350m · 약 1분"이지만 앱은 SPEC 8.1 문구("우회 +350m · 1분")를 쓴다. 시안의 브랜드와 세차 줄은 그대로(두 줄).
+  - 시트가 쓰는 "세차 · 품질인증"은 후보(`Candidate`)의 `hasCarwash`·`isKpetro`가 true일 때만 쓴다(DECISIONS 2026-11-20 UX 검토).
+- 검토(spec-reviewer): 높음 0. 중간 2(안내 시트 → 다른 내비 시트 경로에서 진행 표시가 일찍 풀림 → 기다리지 않고 넘기도록 수정, 중복 탭·스토어 실패 테스트 추가), 낮음(DESIGN 11.2 예외에 `extrasText` 추가, TMAP 조사·시트 오류 테스트 추가 반영, 점선 길이 상수는 토큰 대상이 아니라 유지).
+- SPEC 수정 여부: 불필요.
+
 ## 2026-11-21 디자인 D3(홈) 구현 결정
 
 - 대상: DESIGN.md 7.2(홈), 8.2, 11.2, 13장 D3

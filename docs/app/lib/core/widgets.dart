@@ -80,8 +80,18 @@ class ErrorRetry extends StatelessWidget {
 /// 주유소명·브랜드 → 버튼)로 그린다. 반짝이는 효과 없이 투명도만 1.2초 주기로 오르내리고,
 /// 모션 줄이기 설정이면 멈춘다.
 class CardSkeleton extends StatefulWidget {
-  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true, this.ranked = false});
+  const CardSkeleton({super.key, this.count = 3, this.boxFirst = true, this.actions = true, this.ranked = false, this.priceRows = false});
+
+  /// 상세 시트의 유종별 가격 행 모양(DESIGN 7.3): 왼쪽에 유종·갱신 시각, 오른쪽에 가격.
+  const CardSkeleton.priceRows({super.key})
+      : count = 3,
+        boxFirst = false,
+        actions = false,
+        ranked = false,
+        priceRows = true;
+
   final int count;
+  final bool priceRows;
 
   /// 첫 항목을 1위 상자 모양으로 그린다.
   final bool boxFirst;
@@ -142,7 +152,21 @@ class _CardSkeletonState extends State<CardSkeleton> with SingleTickerProviderSt
         ],
       ]);
 
+  Widget _priceRow(int i) => Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+        decoration: BoxDecoration(border: i > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _bar(72, 20),
+            const SizedBox(height: AppSpace.s4),
+            _bar(96, 14),
+          ]),
+          _bar(104, 28),
+        ]),
+      );
+
   Widget _item(int i) {
+    if (widget.priceRows) return _priceRow(i);
     final boxed = widget.boxFirst && i == 0;
     if (boxed) {
       return Container(

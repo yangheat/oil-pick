@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,14 +44,27 @@ Future<ProviderContainer> pumpApp(
 
 /// 실행 요청만 기록하는 가짜 내비 서비스.
 class RecordingNavi extends NaviService {
-  RecordingNavi([this.outcome = NaviOutcome.launched]);
+  RecordingNavi([this.outcome = NaviOutcome.launched, this.gate]);
+
+  /// 있으면 실행이 이 Completer가 끝날 때까지 기다린다(실행 중 중복 탭 검사용).
+  final Completer<void>? gate;
   NaviOutcome outcome;
   final calls = <({Navi navi, String station, String? destination, bool via})>[];
+  final stores = <Navi>[];
 
   @override
   Future<NaviOutcome> launch(Navi navi, {required Candidate station, Place? destination, required bool viaStation}) async {
     calls.add((navi: navi, station: station.name, destination: destination?.name, via: viaStation));
+    await gate?.future;
     return outcome;
+  }
+
+  NaviOutcome storeOutcome = NaviOutcome.storeOpened;
+
+  @override
+  Future<NaviOutcome> openStore(Navi navi) async {
+    stores.add(navi);
+    return storeOutcome;
   }
 }
 
@@ -133,9 +148,12 @@ void main() {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
       return null;
     });
-    await tester.tap(find.byTooltip('주소 복사'));
+    await tester.tap(find.text('서울 강남구 테헤란로 1')); // 주소 글자 전체가 복사 버튼(D3 상세 시트)
     await tester.pumpAndSettle();
     expect(copied, '서울 강남구 테헤란로 1');
+    expect(find.text('복사했어요'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('복사했어요'), findsNothing);
     expect(find.text('네이버지도로 경유지 안내'), findsWidgets);
     expect(find.text('네이버지도로 주유소만 안내'), findsOneWidget);
     await tester.tapAt(const Offset(10, 10)); // 시트 닫기
@@ -321,14 +339,84 @@ void main() {
       expect(navi.calls.map((c) => c.via), [true, false]);
     });
 
-    testWidgets('미설치면 스토어를 열었다는 안내', (tester) async {
-      final navi = RecordingNavi(NaviOutcome.storeOpened);
+    testWidgets('미설치면 스토어로 가기 전에 먼저 묻는다: 스토어에서 설치', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.notInstalled);
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pumpAndSettle();
+      expect(find.text('카카오내비가 설치되어 있지 않아요'), findsOneWidget);
+      expect(navi.stores, isEmpty); // 묻기 전에는 스토어를 열지 않는다
+      await tester.tap(find.text('스토어에서 설치'));
+      await tester.pumpAndSettle();
+      expect(navi.stores, [Navi.kakao]);
+      expect(find.text('카카오내비 앱이 설치되어 있지 않아 스토어를 열었어요'), findsOneWidget);
+    });
+
+    testWidgets('미설치 안내에서 다른 내비로 열기를 고르면 다른 내비 시트', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.notInstalled);
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('다른 내비로 열기'));
+      await tester.pumpAndSettle();
+      expect(navi.stores, isEmpty);
+      expect(find.text('TMAP으로 주유소만 안내'), findsOneWidget);
+      expect(find.text('네이버지도로 경유지 안내'), findsOneWidget);
+    });
+
+    testWidgets('미설치 안내는 상세 시트에서도 먼저 묻는다(홈 주변 목록)', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.notInstalled);
+      await pumpApp(tester, api: FakeApi(), prefsValues: {'onboarding_done': true}, navi: navi);
+      await tester.tap(find.text('A주유소'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 주유소만 안내'));
+      await tester.pumpAndSettle();
+      expect(find.text('카카오내비가 설치되어 있지 않아요'), findsOneWidget);
+      expect(navi.stores, isEmpty);
+    });
+
+    testWidgets('스토어를 열지 못하면 "앱을 열지 못했어요"', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.notInstalled)..storeOutcome = NaviOutcome.failed;
+      await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('스토어에서 설치'));
+      await tester.pumpAndSettle();
+      expect(find.text('카카오내비 앱을 열지 못했어요'), findsOneWidget);
+    });
+
+    testWidgets('실행을 기다리는 동안 같은 버튼을 다시 눌러도 한 번만 실행한다', (tester) async {
+      final gate = Completer<void>();
+      final navi = RecordingNavi(NaviOutcome.launched, gate);
       await pumpApp(tester, api: FakeApi(), prefsValues: recents, navi: navi);
       await tester.tap(find.text('강남역'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('카카오내비로 경유지 안내').first);
       await tester.pump();
-      expect(find.text('카카오내비 앱이 설치되어 있지 않아 스토어를 열었어요'), findsOneWidget);
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pump();
+      expect(navi.calls, hasLength(1));
+      gate.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('카카오내비로 경유지 안내').first);
+      await tester.pumpAndSettle();
+      expect(navi.calls, hasLength(2), reason: '끝난 뒤에는 다시 실행된다');
+    });
+
+    testWidgets('TMAP 미설치 안내는 "TMAP이"', (tester) async {
+      final navi = RecordingNavi(NaviOutcome.notInstalled);
+      await pumpApp(tester, api: FakeApi(), prefsValues: {...recents, 'navi': 'tmap'}, navi: navi);
+      await tester.tap(find.text('강남역'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('TMAP으로 주유소만 안내').first);
+      await tester.pumpAndSettle();
+      expect(find.text('TMAP이 설치되어 있지 않아요'), findsOneWidget);
     });
 
     testWidgets('홈 주변 목록 상세: 목적지가 없어 주유소만 안내', (tester) async {

@@ -47,6 +47,9 @@ enum Navi {
   /// "~로" 조사가 붙은 이름(TMAP은 받침 발음이라 "으로").
   String get withRo => this == Navi.tmap ? '$label으로' : '$label로';
 
+  /// "~가" 조사가 붙은 이름(TMAP은 "티맵"이라 "이").
+  String get withGa => this == Navi.tmap ? '$label이' : '$label가';
+
   static Navi fromId(String? v) => Navi.values.firstWhere((n) => n.id == v, orElse: () => Navi.kakao);
 }
 

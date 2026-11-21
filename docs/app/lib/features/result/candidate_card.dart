@@ -62,7 +62,7 @@ class CandidateCard extends StatelessWidget {
       DetourText(c, roundTrip: roundTrip),
       SizedBox(height: boxed ? AppSpace.s16 : AppSpace.s12),
       Text(c.name, style: AppText.bodyStrong),
-      Text('${c.brand} · ${updatedText(c.priceUpdatedAt, now)}', style: AppText.caption.copyWith(color: AppColors.inkSub)),
+      Text(brandUpdatedText(c, now), style: AppText.caption.copyWith(color: AppColors.inkSub)),
       if (showActions) ...[
         const SizedBox(height: AppSpace.s16),
         BigButton(
