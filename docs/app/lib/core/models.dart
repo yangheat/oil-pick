@@ -1,3 +1,5 @@
+import 'config.dart';
+
 /// 서버 응답·설정 모델 (SPEC 7, 8.1). 좌표는 WGS84.
 class LatLng {
   const LatLng(this.lat, this.lng);
@@ -34,16 +36,18 @@ String fuelLabel(String api) => switch (api) {
 
 enum Navi {
   kakao('kakao', '카카오내비', true),
-  tmap('tmap', 'TMAP', true),
+  tmap('tmap', 'TMAP', false),
   naver('naver', '네이버지도', true);
 
-  const Navi(this.id, this.label, this.supportsVia);
+  const Navi(this.id, this.label, this._supportsVia);
   final String id;
   final String label;
 
-  /// 경유지 전달 가능 여부. TMAP은 공식 SDK 키로 전달하며 실기기 확인 전이다. 안 열리면 false로 되돌리면
-  /// "주유소만 안내"로 동작한다(SPEC 8.2, DECISIONS 2026-11-21).
-  final bool supportsVia;
+  final bool _supportsVia;
+
+  /// 경유지 전달 가능 여부. TMAP은 확인된 방법이 없어 "주유소만 안내"로 동작한다. 실험 스위치
+  /// (`TMAP_VIA=true`)를 켜면 경유 URL을 시험한다(SPEC 8.2, DECISIONS 2026-11-21).
+  bool get supportsVia => this == Navi.tmap ? tmapViaExperiment : _supportsVia;
 
   /// "~로" 조사가 붙은 이름(TMAP은 받침 발음이라 "으로").
   String get withRo => this == Navi.tmap ? '$label으로' : '$label로';

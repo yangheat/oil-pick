@@ -61,7 +61,7 @@ flutter run -d <기기 ID> --dart-define-from-file=dart_defines.json --dart-defi
 | 2 | 카카오내비: 상세 시트 `주유소만 안내` | 주유소가 목적지 |
 | 3 | 네이버지도 설치됨: `네이버지도로 경유지 안내` | 앱이 열리고 경유지가 표시됨 |
 | 4 | 네이버지도: `주유소만 안내` | 주유소가 목적지 |
-| 5 | **TMAP 설치됨: `TMAP으로 경유지 안내`** | 앱이 열리고 [현위치 → 주유소 → 목적지]. 이 확인이 TMAP 경유지(`rGoName/rGoX/rGoY`, `rV1Name/rV1X/rV1Y`) 검증이다. 목적지만 열리거나 안 열리면 결과(앱에 표시된 화면과 `flutter run` 로그)를 사용자에게 알리고, 사용자가 정하면 `lib/core/models.dart`의 `Navi.tmap`을 `supportsVia=false`로 되돌린다("주유소만 안내"로 동작). 경유지 없는 `주유소만 안내`는 `goalx/goaly`로 별도 확인 |
+| 5 | **TMAP 설치됨, 두 가지를 따로 확인** | (a) 기본 실행(스위치 꺼짐): `TMAP으로 주유소만 안내`를 누르면 앱이 열리고 주유소가 목적지(`goalx/goaly`). (b) 경유 실험: `flutter run`에 `--dart-define=TMAP_VIA=true`를 더하면 버튼이 `TMAP으로 경유지 안내`로 바뀐다. 눌러서 [현위치 → 주유소 → 목적지]로 열리는지, 목적지만 열리는지, 안 열리는지를 사용자에게 알린다(앱 화면과 `flutter run` 로그 포함). 공식 SDK 키(`rGoName/rGoX/rGoY`, `rV1Name/rV1X/rV1Y`)를 URL에 넣은 비공식 방식이라 안 열릴 수 있다. 결과가 좋아도 기본값(스위치)은 사용자가 정하기 전에 바꾸지 않는다 |
 | 6 | `다른 내비` 시트에서 나머지 두 내비 실행 | 각각 위 결과와 같음 |
 | 7 | 내비 앱 삭제 후 같은 버튼 | App Store로 이동(카카오내비는 설치 안내 웹페이지) |
 

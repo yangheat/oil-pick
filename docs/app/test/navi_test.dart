@@ -187,12 +187,12 @@ void main() {
       expect(l.launches.single.$2, isNull);
     });
 
-    test('TMAP도 경유지 안내를 요청하면 목적지 경유로 연다', () async {
+    test('TMAP은 경유지 안내를 요청해도 주유소만 안내한다(실험 스위치 꺼짐)', () async {
       final l = FakeLauncher();
       final s = service({Navi.tmap: l}, FakeOpener());
       await s.launch(Navi.tmap, station: c, destination: dest, viaStation: true);
-      expect(l.launches.single.$1.name, '수원시청');
-      expect(l.launches.single.$2!.name, 'A 주유소');
+      expect(l.launches.single.$1.name, 'A 주유소');
+      expect(l.launches.single.$2, isNull);
     });
 
     test('목적지가 없으면(주변 모드) 경유지 안내를 요청해도 주유소만 안내한다', () async {
