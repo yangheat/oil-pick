@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/tokens.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/widgets.dart';
@@ -47,39 +48,83 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final isLast = _step == _steps - 1;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('시작하기 ${_step + 1}/$_steps'),
-        leading: _step > 0 ? BackButton(onPressed: () => setState(() => _step--)) : null,
-        automaticallyImplyLeading: false,
-      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: SingleChildScrollView(child: _stepBody(t))),
+            _topBar(),
+            const SizedBox(height: AppSpace.s24),
+            Expanded(child: SingleChildScrollView(child: _stepBody())),
+            const SizedBox(height: AppSpace.s16),
             if (!isLast) BigButton(label: '다음', onPressed: _next),
             if (isLast) ...[
               BigButton(label: '위치 권한 허용', onPressed: _busy ? null : _allowLocation),
-              const SizedBox(height: 8),
-              BigButton(label: '나중에', outlined: true, onPressed: _busy ? null : _finish),
+              SizedBox(
+                width: double.infinity,
+                height: AppSize.touch,
+                child: TextButton(onPressed: _busy ? null : _finish, child: const Text('나중에')),
+              ),
             ],
+            const SizedBox(height: AppSpace.s16),
           ]),
         ),
       ),
     );
   }
 
-  Widget _stepBody(TextTheme t) {
+  /// 뒤로 버튼(첫 단계는 자리만)과 3칸 진행 막대(DESIGN 7.4). 지난 칸·현재 칸 `ink`, 남은 칸 `line`.
+  /// 화면 낭독기에는 "시작하기 1/3"으로 읽힌다.
+  Widget _topBar() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          height: AppSize.touch,
+          child: _step > 0
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    tooltip: '뒤로',
+                    constraints: const BoxConstraints.tightFor(width: AppSize.touch, height: AppSize.touch),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
+                    icon: const Icon(Icons.arrow_back, size: 24),
+                    onPressed: () => setState(() => _step--),
+                  ),
+                )
+              : null,
+        ),
+        Semantics(
+          label: '시작하기 ${_step + 1}/$_steps',
+          child: ExcludeSemantics(
+            child: Row(children: [
+              for (var i = 0; i < _steps; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpace.s8),
+                Expanded(
+                  child: SizedBox(
+                    height: AppSpace.s4,
+                    child: ColoredBox(color: i <= _step ? AppColors.ink : AppColors.line),
+                  ),
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ]);
+
+  Widget _question(String q, Widget? sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(q, style: AppText.question),
+        if (sub != null) ...[
+          const SizedBox(height: AppSpace.s8),
+          DefaultTextStyle.merge(style: AppText.body.copyWith(color: AppColors.inkSub), child: sub),
+        ],
+        const SizedBox(height: AppSpace.s24),
+      ]);
+
+  Widget _stepBody() {
     switch (_step) {
       case 0:
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('주로 쓰는 내비를 골라 주세요', style: t.headlineSmall),
-          const SizedBox(height: 8),
-          const Text('추천한 주유소를 이 내비로 바로 열어 드려요'),
-          const SizedBox(height: 16),
+          _question('주로 쓰는 내비를 골라 주세요', const Text('추천한 주유소를 이 내비로 바로 열어 드려요')),
           ChoiceTiles<Navi>(
             values: Navi.values,
             selected: _navi,
@@ -90,8 +135,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ]);
       case 1:
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('어떤 기름을 넣나요?', style: t.headlineSmall),
-          const SizedBox(height: 16),
+          _question('어떤 기름을 넣나요?', null),
           ChoiceTiles<Fuel>(
             values: Fuel.values,
             selected: _fuel,
@@ -100,11 +144,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ]);
       default:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('위치 권한이 필요해요', style: t.headlineSmall),
-          const SizedBox(height: 8),
-          const Text('현재 위치에서 목적지까지의 경로와 주변 주유소를 찾는 데만 써요. 앱을 사용하는 동안에만 사용하고, 위치는 서버에 저장하지 않아요'),
-        ]);
+        return _question(
+          '위치 권한이 필요해요',
+          Text.rich(TextSpan(children: [
+            const TextSpan(text: '현재 위치에서 목적지까지의 경로와 주변 주유소를 찾는 데만 써요. 앱을 사용하는 동안에만 사용하고, 위치는 '),
+            TextSpan(text: '서버에 저장하지 않아요', style: TextStyle(fontWeight: AppFont.heavy, color: AppColors.ink)),
+          ])),
+        );
     }
   }
 }
